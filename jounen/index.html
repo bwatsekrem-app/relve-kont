@@ -217,11 +217,17 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (max-width:640px){ h1.app{font-size:17px;white-space:normal} }
 .p-sk{background:rgba(199,138,18,.18);color:#8a5a00;white-space:nowrap} .at-ok{color:var(--ok);font-weight:600} .at-ko{color:var(--bad);font-weight:600} .atcmp{margin-top:6px;font-size:13px} .mu{color:var(--muted)} td.atc{white-space:nowrap}
 .kpis.k6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))} .kpis.k6 .big{font-size:26px}
+#jRezPli{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;border-radius:8px;padding:2px 0}
+#jRezPli h2{margin:0} #jRezPli:focus-visible{outline:2px solid var(--brand2);outline-offset:3px}
+.pli-chv{display:inline-block;width:16px;color:var(--brand);transition:transform .2s}
+#jRezC.ferme .pli-chv{transform:rotate(-90deg)} #jRezC.ferme #jRezKo{display:none}
+.pli-res{color:var(--muted);font-size:13px} .pli-tx{margin-left:auto;font-size:13px;font-weight:600;color:var(--brand)}
+#jRezC:not(.ferme) .pli-res{display:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/teme.css?v=20261216i">
-<script src="../assets/akey.js?v=20261216i"></script>
+<link rel="stylesheet" href="../assets/teme.css?v=20261216j">
+<script src="../assets/akey.js?v=20261216j"></script>
 </head>
 <body>
 <div id="login" class="hide"><div class="lg-card">
@@ -240,8 +246,8 @@ h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (ma
 
 <div id="app" class="hide">
   <header class="topbar"><div class="topin">
-    <a class="logo" href="../?v=20261216i"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
-    <nav class="tabs"><a href="../?v=20261216i">Épargne</a><a href="../grandon/?v=20261216i">Grandon</a><a href="../kredi/?v=20261216i">Crédit</a><a href="./?v=20261216i" class="on" aria-current="page">Transactions</a><a href="../rapprochement/?v=20261216i">Rapprochement</a></nav>
+    <a class="logo" href="../?v=20261216j"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
+    <nav class="tabs"><a href="../?v=20261216j">Épargne</a><a href="../grandon/?v=20261216j">Grandon</a><a href="../kredi/?v=20261216j">Crédit</a><a href="./?v=20261216j" class="on" aria-current="page">Transactions</a><a href="../rapprochement/?v=20261216j">Rapprochement</a></nav>
     <div class="moun"><span class="av" id="mAv"></span><span class="mn"><b id="mNon"></b><small id="mWol"></small></span><button class="ghost" id="btnOut">Déconnexion</button></div>
   </div></header>
   <main class="wrap">
@@ -268,8 +274,10 @@ h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (ma
       <div class="card kpi hero"><div class="lbl">Total collecté</div><div class="big" id="j_tot">–</div><div class="note" id="jn_tot"></div></div>
     </section>
     <section class="card" id="jRezC">
-      <h2>Par agent</h2><p class="cap">Cliquez sur un agent pour n’afficher que ses transactions</p>
-      <div class="tbox" style="max-height:none;margin-top:0"><table id="jRez"><thead><tr><th style="text-align:left">Agent</th><th>Transactions</th><th>Dépôts</th><th class="hn">Retraits</th><th class="hn">Frais</th><th>Grandon</th><th>Paiements crédit</th><th>Collecté</th><th class="hn">Première</th><th class="hn">Dernière</th><th>Écart</th><th>Sans carnet</th><th>Airtable ✗</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <button type="button" class="pli" id="jRezPli" aria-expanded="true" aria-controls="jRezKo" title="Plier / déplier">
+        <span class="pli-chv" aria-hidden="true">▾</span><h2>Par agent</h2><span class="pli-res" id="jRezRes"></span><span class="pli-tx" id="jRezTx">Replier</span></button>
+      <div id="jRezKo"><p class="cap">Cliquez sur un agent pour n’afficher que ses transactions</p>
+      <div class="tbox" style="max-height:none;margin-top:0"><table id="jRez"><thead><tr><th style="text-align:left">Agent</th><th>Transactions</th><th>Dépôts</th><th class="hn">Retraits</th><th class="hn">Frais</th><th>Grandon</th><th>Paiements crédit</th><th>Collecté</th><th class="hn">Première</th><th class="hn">Dernière</th><th>Écart</th><th>Sans carnet</th><th>Airtable ✗</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></div>
     </section>
     <section class="card" style="margin-top:12px">
       <div class="tools"><div><h2>Transactions</h2><p class="cap" id="jCap" style="margin-bottom:0"></p></div></div>
@@ -448,6 +456,7 @@ function jRender() {
   const T = jSonm(tous);
   const premye = (ts) => ts.map(jLe).filter(Boolean).sort()[0] || '', denye = (ts) => ts.map(jLe).filter(Boolean).sort().pop() || '';
   $('jRez').querySelector('tbody').innerHTML = lin.length ? lin.map((x) => `<tr data-a="${esc(x.n)}" class="${x.n === a ? 'on' : ''}"><td style="text-align:left"><b>${esc(x.n)}</b></td><td>${x.ts.length}${x.s.at ? ` <small class="mu">(${x.s.at} en attente)</small>` : ''}</td><td>${fN(x.s.depo)}</td><td class="hn">${fN(x.s.retre)}</td><td class="hn">${fN(x.s.fre)}</td><td>${fN(x.s.gdepo)}</td><td>${fN(x.s.kredi + x.s.penalite)}</td><td><b>${fN(x.s.kol)}</b></td><td class="hn">${premye(x.ts)}</td><td class="hn">${denye(x.ts)}</td><td class="${x.s.ek ? 'neg' : ''}">${x.s.ek || ''}</td><td style="color:#8a5a00">${x.s.sk || ''}</td><td class="${x.s.atko ? 'neg' : ''}">${x.s.atko || ''}</td></tr>`).join('') : '<tr><td colspan="13" style="text-align:center;color:var(--muted)">Aucune transaction ce jour</td></tr>';
+  $('jRezRes').textContent = `· ${lin.length} agent(s)`;
   $('jRez').querySelector('tfoot').innerHTML = lin.length > 1 ? `<tr><td style="text-align:left">Total</td><td>${tous.length}</td><td>${fN(T.depo)}</td><td class="hn">${fN(T.retre)}</td><td class="hn">${fN(T.fre)}</td><td>${fN(T.gdepo)}</td><td>${fN(T.kredi + T.penalite)}</td><td>${fN(T.kol)}</td><td class="hn"></td><td class="hn"></td><td>${T.ek || ''}</td><td>${T.sk || ''}</td><td>${T.atko || ''}</td></tr>` : '';
   // lis tranzaksyon
   $('jCap').innerHTML = `${tx.length} transaction(s)${s.at ? ` · ${s.at} en attente` : ''}${s.ek ? ` · <b class="neg">${s.ek} écart(s) entre solde déclaré et solde système</b>` : ''}${s.sk ? ` · <b style="color:#8a5a00">${s.sk} sans carnet</b>` : ''}${s.atko ? ` · <b class="neg">${s.atko} compte(s) incorrect(s) par rapport à Airtable</b>` : ''}`; jAtCap();
@@ -465,6 +474,13 @@ $('jNext').onclick = () => { if (!J) return; const d = [...(J.jou_disponib || []
 $('jAjan').onchange = jRender; $('jMon').onchange = jRender;
 $('jRef').onclick = () => J && jLoad(J.dat);
 document.querySelectorAll('#jFan button').forEach((b) => b.onclick = () => { jFan = b.dataset.f; document.querySelectorAll('#jFan button').forEach((x) => x.classList.toggle('on', x === b)); jRender(); });
+// Plier / déplier « Par agent » (sonje chwa a)
+function jRezPli(ferme) {
+  $('jRezC').classList.toggle('ferme', ferme); $('jRezPli').setAttribute('aria-expanded', String(!ferme)); $('jRezTx').textContent = ferme ? 'Déplier' : 'Replier';
+  try { localStorage.setItem('sc_jrez_ferme', ferme ? '1' : ''); } catch (e) {}
+}
+$('jRezPli').onclick = () => jRezPli(!$('jRezC').classList.contains('ferme'));
+try { if (localStorage.getItem('sc_jrez_ferme')) jRezPli(true); } catch (e) {}
 $('jRez').addEventListener('click', (e) => { const r = e.target.closest('tbody tr[data-a]'); if (!r) return; $('jAjan').value = $('jAjan').value === r.dataset.a ? '' : r.dataset.a; jRender(); });
 function jKòmanse() {
   const p = new URLSearchParams(location.search);
