@@ -214,6 +214,7 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 @media (max-width:640px){ .hn{display:none} .kpi .big{font-size:28px} .srow{grid-template-columns:110px 1fr 36px} }
 .tabs a{display:inline-block;color:var(--muted);border-radius:7px;padding:6px 14px;font-weight:600;text-decoration:none} .tabs a.on{background:var(--brand);color:#fff}
 h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (max-width:640px){ h1.app{font-size:17px;white-space:normal} }
+.p-sk{background:rgba(199,138,18,.18);color:#8a5a00;white-space:nowrap} .at-ok{color:var(--ok);font-weight:600} .at-ko{color:var(--bad);font-weight:600} .atcmp{margin-top:6px;font-size:13px} .mu{color:var(--muted)} td.atc{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -242,7 +243,7 @@ h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (ma
       <section class="card rhead">
         <div class="rid"><div class="lbl" id="rKat"></div><h2 id="rNom" style="font-size:22px"></h2>
           <div class="rmeta" id="rMeta"></div></div>
-        <div class="rsol"><div class="lbl">Solde aktyèl (sistèm)</div><div class="big" id="rSolde"></div></div>
+        <div class="rsol"><div class="lbl">Solde aktyèl (sistèm)</div><div class="big" id="rSolde"></div><div class="atcmp" id="rAt"></div></div>
       </section>
       <div class="phead" style="margin:12px 0">
         <div class="seg" id="rPer" role="group" aria-label="Peryòd"><button data-p="tout" class="on">Tout</button><button data-p="mwa">Mwa sa a</button><button data-p="30">30 jou</button><button data-p="90">90 jou</button></div>
@@ -393,25 +394,35 @@ function rRender() {
   $('rKat').textContent = [k.kategori, k.type].filter(Boolean).join(' · ');
   $('rNom').textContent = k.kliyan || '—';
   $('rMeta').innerHTML = [['Kont', k.no_compte_ancien], ['Nouvo nimewo', k.no_compte], ['Ajan', k.ajan], ['Kreye', fD(k.date_creation)], ['Telefòn', k.telefon], ['Adrès', k.adres]].filter((x) => x[1]).map(([l, v]) => `<span>${l} : <b>${esc(v)}</b></span>`).join('');
-  $('rSolde').textContent = fN(k.solde) + ' G';
+  $('rSolde').textContent = fN(k.solde) + ' G'; rAtLoad();
   $('rDeb').value = R.deb; $('rFen').value = R.fen;
   const s = rKalk();
   $('r_ouv').textContent = fN(s.ouv); $('rn_ouv').textContent = `Anvan ${fD(R.deb)}`;
   $('r_kre').textContent = fN(s.kre); $('rn_kre').textContent = `${s.nk} tranzaksyon`;
   $('r_deb').textContent = fN(s.deb); $('rn_deb').textContent = `${s.nd} tranzaksyon`;
   $('r_fem').textContent = fN(s.fem) + ' G'; $('rn_fem').textContent = `Nan dat ${fD(R.fen)}`;
-  $('rCap').innerHTML = `${fD(R.deb)} → ${fD(R.fen)} · ${R.tx.length} tranzaksyon${s.nEk ? ` · <b class="neg">${s.nEk} ekar solde</b>` : ''}`;
+  $('rCap').innerHTML = `${fD(R.deb)} → ${fD(R.fen)} · ${R.tx.length} tranzaksyon${s.nEk ? ` · <b class="neg">${s.nEk} ekar solde</b>` : ''}${R.tx.some((t) => t.sk) ? ` · <b style="color:#8a5a00">${R.tx.filter((t) => t.sk).length} san kanè</b>` : ''}`;
   $('rT').querySelector('tbody').innerHTML = R.tx.length ? R.tx.map((t) => {
     const sg = rSens(t), ek = ekar(t), at = t.statut !== 'confirmed';
-    return `<tr class="${at ? 'at' : ''}${ek ? ' ek' : ''}${t.si ? ' si' : ''}"><td>${fD(t.date_transaction)}</td><td class="hn">${(t.created_at || t.date_transaction || '').slice(11, 16)}</td><td style="text-align:left">${esc(rTip(t))}${at ? ' <span class="pill p-atant">An atant</span>' : ''}</td><td>${sg > 0 ? fN(t.montant) : ''}</td><td class="neg">${sg < 0 ? fN(t.montant) : ''}</td><td class="hn">${fS(t.sav_d)}</td><td class="sd">${fS(t.sap_d)}</td><td><b>${fS(t.sap_s)}</b></td><td class="${ek ? 'neg' : ''}">${ek ? fN(t.sap_d - t.sap_s) : ''}</td><td class="hn" style="text-align:left">${esc(t.ajan || '')}</td></tr>`;
+    return `<tr class="${at ? 'at' : ''}${ek ? ' ek' : ''}${t.si ? ' si' : ''}"><td>${fD(t.date_transaction)}</td><td class="hn">${(t.created_at || t.date_transaction || '').slice(11, 16)}</td><td style="text-align:left">${esc(rTip(t))}${skPill(t)}${at ? ' <span class="pill p-atant">An atant</span>' : ''}</td><td>${sg > 0 ? fN(t.montant) : ''}</td><td class="neg">${sg < 0 ? fN(t.montant) : ''}</td><td class="hn">${fS(t.sav_d)}</td><td class="sd">${fS(t.sap_d)}</td><td><b>${fS(t.sap_s)}</b></td><td class="${ek ? 'neg' : ''}">${ek ? fN(t.sap_d - t.sap_s) : ''}</td><td class="hn" style="text-align:left">${esc(t.ajan || '')}</td></tr>`;
   }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--muted)">Okenn tranzaksyon nan peryòd sa a</td></tr>';
   $('rT').querySelector('tfoot').innerHTML = R.tx.length ? `<tr><td colspan="3" style="text-align:left">Total (konfime)</td><td>${fN(s.kre)}</td><td class="neg">${fN(s.deb)}</td><td class="hn"></td><td></td><td>${fN(s.fem)}</td><td></td><td class="hn"></td></tr>` : '';
+}
+async function rAtLoad() {
+  const k = R.kont, kod = String(k.no_compte_ancien || k.no_compte || '').toUpperCase();
+  if (R._atKod === kod) return; R._atKod = kod;
+  $('rAt').innerHTML = '<span class="mu">Airtable : chajman…</span>';
+  try {
+    const d = await soldeAirtable([kod], []); if (!R || R._atKod !== kod) return;
+    const v = d.epay[kod]; R._at = v; R._atC = atCmp(v, k.solde);
+    $('rAt').innerHTML = `Airtable : <b>${v == null ? '–' : fN(v) + ' G'}</b> · ${R._atC.html}`;
+  } catch (e) { $('rAt').innerHTML = `<span class="mu">Airtable : ${esc(errTx(e))}</span> <button type="button" class="ghost" id="rAtRe" style="padding:2px 8px">Reseye</button>`; $('rAtRe').onclick = () => { R._atKod = null; rAtLoad(); }; }
 }
 function rPrint() {
   if (!R || !R.kont) return;
   const k = R.kont, s = rKalk();
   const rows = R.tx.map((t) => { const sg = rSens(t), ek = ekar(t), at = t.statut !== 'confirmed';
-    return `<tr class="${at ? 'at' : ''}"><td>${fD(t.date_transaction)}</td><td>${esc(rTip(t))}${at ? ' *' : ''}</td><td class="n">${sg > 0 ? fN(t.montant) : ''}</td><td class="n">${sg < 0 ? fN(t.montant) : ''}</td><td class="n">${fS(t.sav_d)}</td><td class="n">${fS(t.sap_d)}</td><td class="n"><b>${fS(t.sap_s)}</b></td><td class="n">${ek ? '<b>' + fN(t.sap_d - t.sap_s) + '</b>' : ''}</td><td>${esc(t.ajan || '')}</td></tr>`; }).join('');
+    return `<tr class="${at ? 'at' : ''}"><td>${fD(t.date_transaction)}</td><td>${esc(rTip(t))}${t.sk ? ' (san kanè)' : ''}${at ? ' *' : ''}</td><td class="n">${sg > 0 ? fN(t.montant) : ''}</td><td class="n">${sg < 0 ? fN(t.montant) : ''}</td><td class="n">${fS(t.sav_d)}</td><td class="n">${fS(t.sap_d)}</td><td class="n"><b>${fS(t.sap_s)}</b></td><td class="n">${ek ? '<b>' + fN(t.sap_d - t.sap_s) + '</b>' : ''}</td><td>${esc(t.ajan || '')}</td></tr>`; }).join('');
   $('printArea').innerHTML = `<div class="pr">
     <div class="ph"><div><h1>Bwat Sekrem · Service Contrôle — Relve kont</h1><div style="font-size:12px;margin-top:2px">${fD(R.deb)} → ${fD(R.fen)}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
     <table style="margin-bottom:10px"><tbody>
@@ -423,6 +434,7 @@ function rPrint() {
     <table><thead><tr><th style="width:62px">Dat</th><th>Tip</th><th class="n" style="width:62px">Kredi</th><th class="n" style="width:62px">Debi</th><th class="n" style="width:62px">Avan dekl.</th><th class="n" style="width:62px">Apre dekl.</th><th class="n" style="width:66px">Apre sistèm</th><th class="n" style="width:56px">Ekar</th><th style="width:90px">Ajan</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="9">Okenn tranzaksyon</td></tr>'}<tr class="st"><td colspan="2">Total (konfime)</td><td class="n">${fN(s.kre)}</td><td class="n">${fN(s.deb)}</td><td colspan="2"></td><td class="n">${fN(s.fem)}</td><td colspan="2"></td></tr></tbody></table>
     ${R.tx.some((t) => t.statut !== 'confirmed') ? '<p class="nb">* Tranzaksyon an atant validasyon : yo pa konte nan total yo.</p>' : ''}
+    ${R._atC ? `<p class="nb">Solde Airtable : ${R._at == null ? '–' : fN(R._at) + ' G'} · Supabase : ${fN(k.solde)} G · ${R._atC.ok === true ? 'Korek' : R._atC.ok === false ? 'Pa korek' : 'Pa konpare'}</p>` : ''}
     <p class="nb">Solde sistèm = solde Supabase kalkile apre chak tranzaksyon. Ekar = solde apre deklare − solde apre sistèm.</p>
     <div class="sig"><div>Kliyan</div><div>Ajan</div><div>Manadjè</div></div></div>`;
   document.title = `Relve ${k.no_compte_ancien || k.no_compte}`;
@@ -436,6 +448,20 @@ $('rRef').onclick = async () => {
   b.disabled = false; b.textContent = '⟳ Rafrechi';
   $('rCap').insertAdjacentHTML('beforeend', ` · <span style="color:var(--ok)">rafrechi ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>`);
 };
+/* ---------- San kanè + konparezon Airtable ---------- */
+const skPill = (t) => t.sk ? ` <span class="pill p-sk" title="${t.sk_konfime ? 'Ajan an konfime tranzaksyon an antre nan kanè a le ' + fD(t.sk_konfime) : 'Poko antre nan kanè a : kont lan bloke'}">📒 San kanè${t.sk_konfime ? ' · antre' : ''}</span>` : '';
+async function soldeAirtable(epay, kredi) { // fonksyon Supabase « solde-airtable » (li sèlman)
+  const { data, error } = await sb.functions.invoke('solde-airtable', { body: { epay, kredi } });
+  if (error) { let m = error.message; try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (e) {} throw new Error(m); }
+  return data || { epay: {}, kredi: {} };
+}
+function atCmp(at, sbv) { // at = solde Airtable (undefined = kont lan pa nan Airtable)
+  if (at === undefined) return { ok: null, html: '<span class="mu">pa jwenn kont lan nan Airtable</span>' };
+  if (at === null) return { ok: null, html: '<span class="mu">Airtable pa gen solde</span>' };
+  const d = Math.round(at) - Math.round(sbv || 0);
+  return d === 0 ? { ok: true, html: '<span class="at-ok">✓ Korek</span>' }
+    : { ok: false, d, html: `<span class="at-ko">✗ Pa korek</span> <span class="mu">(Airtable ${d > 0 ? '+' : '−'}${fN(Math.abs(d))} G pase Supabase)</span>` };
+}
 /* ---------- Tri sou tout kolòn (tablo ak lis) ---------- */
 const TRI_M = { jan: 1, fev: 2, mas: 3, avr: 4, me: 5, jen: 6, jiy: 7, out: 8, sep: 9, okt: 10, nov: 11, des: 12 };
 function triVal(c) {

@@ -1,0 +1,1 @@
+-- Migrasyon "releve_san_kane" (16 des 2026) : dashboard_releve, dashboard_releve_kredi, dashboard_jounen_ajan bay sk (bool) + sk_konfime ; dashboard_jounen_ajan bay solde_kont tou.

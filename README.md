@@ -27,3 +27,9 @@ Chak tranzaksyon (epay + kredi) ajan yo pase nan yon jounen.
 - Rezime pa ajan : depo, retrè, frè, peman kredi, kolekte, premye ak dènye lè, ekar.
 - Lyen dirèk : `jounen/?dat=2026-12-15&ajan=Agenor&tip=kredi`
 - Fonksyon Supabase : `dashboard_jounen_ajan(p_dat date)` (gade `supabase/jounen_ajan.sql`).
+
+## San kanè ak konparezon Airtable
+
+- **📒 San kanè** : tranzaksyon ajan an make « kliyan an peye san kanè » nan aplikasyon an (tab `grandon_san_kane`, menm ID ak tranzaksyon an). « antre » = yon ajan konfime li antre nan kanè a apre.
+- **Airtable** : fonksyon Edge `solde-airtable` (li sèlman) bay solde Airtable kont yo : epay = `Solde Definitif` (baz Epargne, tab Compte Epargne), kredi = `Restant` (baz Credit Bwat Sekrem, tab Compte Credit). Paj yo konpare l ak solde Supabase kont lan jodi a : ✓ Korek / ✗ Pa korek.
+  Kòd la sou Supabase : Edge Functions → `solde-airtable` (verify_jwt, tcheke `releve_peut_voir()`, sèvi ak sekrè `AIRTABLE_TOKEN`).
