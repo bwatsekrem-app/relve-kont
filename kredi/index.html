@@ -96,7 +96,7 @@ th:first-child,td:first-child{text-align:left}
 .rres b{font-weight:650} .rres small{color:var(--muted);grid-column:1} .rres .s{grid-row:1/3;grid-column:2;align-self:center;font-variant-numeric:tabular-nums;font-weight:600}
 .rhead{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-top:12px}
 .rhead .lbl{font-size:13px;color:var(--muted)} .rhead h2{margin:2px 0 6px}
-.rmeta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)} .rmeta b{color:var(--fg);font-weight:600}
+.rmeta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)} .rmeta b{color:var(--fg);font-weight:600} .rmeta a{color:var(--brand);text-decoration:underline} .rhead .rid{flex:1 1 480px;min-width:0} .rhead .rsol{margin-left:auto}
 .rsol{text-align:right} .rsol .big{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums}
 #rT td{white-space:nowrap} #rT tr.at td{color:var(--muted);font-style:italic} #rT tr.ek{background:rgba(194,65,45,.07)} #rT tr.ek td.sd{color:var(--bad);font-weight:700}
 #rT tr.si td{background:var(--soft);font-weight:600}
@@ -354,7 +354,7 @@ async function rChache(oto) {
   if (error) { $('rRes').innerHTML = `<div class="lempty">Erè : ${esc(errTx(error))}</div>`; $('rRes').classList.remove('hide'); return; }
   rLis = data || []; rSel = -1;
   if (oto && rLis.length === 1) { rOuvri(rLis[0].id); return; }
-  $('rRes').innerHTML = rLis.length ? rLis.map((k, i) => `<button type="button" data-i="${i}"><b>${esc(k.no_compte)}</b><span class="s">${k.fini ? 'Fini' : fN(k.rete) + ' G'}</span><small>${esc(k.kliyan)}${k.ancien_code && k.ancien_code !== k.no_compte ? ' · ' + esc(k.ancien_code) : ''} · total ${fN(k.final)} G</small></button>`).join('') : '<div class="lempty">Okenn kont kredi pa koresponn.</div>';
+  $('rRes').innerHTML = rLis.length ? rLis.map((k, i) => `<button type="button" data-i="${i}"><b>${esc(k.ancien_code || k.no_compte)}</b><span class="s">${k.fini ? 'Fini' : fN(k.rete) + ' G'}</span><small>${esc(k.kliyan)} · Supabase ${esc(k.no_compte)} · total ${fN(k.final)} G</small></button>`).join('') : '<div class="lempty">Okenn kont kredi pa koresponn.</div>';
   $('rRes').classList.remove('hide');
 }
 $('rRes').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) rOuvri(rLis[+b.dataset.i].id); });
@@ -405,7 +405,12 @@ function rRender() {
   $('rVid').classList.add('hide'); $('rKont').classList.remove('hide');
   $('rKat').textContent = ['Kredi', k.type, k.cycle].filter(Boolean).join(' · ');
   $('rNom').textContent = k.kliyan || '—';
-  $('rMeta').innerHTML = [['Kont', k.no_compte], ['Ansyen kòd', k.ancien_code !== k.no_compte ? k.ancien_code : ''], ['Ajan', k.ajan], ['Kont epay', k.kont_epay_ancien || k.kont_epay], ['Kòmanse', fD(k.date_debut)], ['Fini', fD(k.date_fin)], ['Telefòn', k.telefon]].filter((x) => x[1] && x[1] !== '–').map(([l, v]) => `<span>${l} : <b>${esc(v)}</b></span>`).join('');
+  const ep = k.kont_epay || k.kont_epay_ancien;
+  $('rMeta').innerHTML = [['Kont', esc(k.ancien_code || k.no_compte)], ['Nimewo Supabase', esc(k.no_compte)],
+    ['Kont epay', ep ? `<a href="../?kont=${encodeURIComponent(ep)}" title="Wè relve kont epay la">${esc(k.kont_epay_ancien || ep)}</a>` : ''],
+    ['Epay Supabase', esc(k.kont_epay !== k.kont_epay_ancien ? k.kont_epay : '')],
+    ['Ajan', esc(k.ajan)], ['Kòmanse', fD(k.date_debut)], ['Fini', fD(k.date_fin)], ['Telefòn', esc(k.telefon)]]
+    .filter((x) => x[1] && x[1] !== '–').map(([l, v]) => `<span>${l} : <b>${v}</b></span>`).join('');
   $('rSolde').textContent = fN(k.rete) + ' G';
   const e = rEta(); $('rEta').innerHTML = e.tx ? `<span class="${e.cls}">${esc(e.tx)}</span>` : '';
   $('c_pre').textContent = fN(k.montant_prete); $('cn_pre').textContent = [k.taux != null ? k.taux + ' % enterè' : '', k.dire_mwa ? k.dire_mwa + ' mwa' : ''].filter(Boolean).join(' · ');
@@ -436,9 +441,9 @@ function rPrint() {
   $('printArea').innerHTML = `<div class="pr">
     <div class="ph"><div><h1>Bwat Sekrem — Relve kont kredi</h1><div style="font-size:12px;margin-top:2px">${fD(R.deb)} → ${fD(R.fen)}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
     <table style="margin-bottom:10px"><tbody>
-      <tr><td style="width:18%"><b>Kliyan</b></td><td>${esc(k.kliyan)}</td><td style="width:18%"><b>Kont kredi</b></td><td>${esc(k.no_compte)}${k.ancien_code && k.ancien_code !== k.no_compte ? ' · ' + esc(k.ancien_code) : ''}</td></tr>
+      <tr><td style="width:18%"><b>Kliyan</b></td><td>${esc(k.kliyan)}</td><td style="width:18%"><b>Kont kredi</b></td><td>${esc(k.ancien_code || k.no_compte)} · Supabase ${esc(k.no_compte)}</td></tr>
       <tr><td><b>Tip</b></td><td>${esc([k.type, k.cycle].filter(Boolean).join(' · '))}</td><td><b>Ajan</b></td><td>${esc(k.ajan || '')}</td></tr>
-      <tr><td><b>Telefòn</b></td><td>${esc(k.telefon || '')}</td><td><b>Kont epay</b></td><td>${esc(k.kont_epay_ancien || k.kont_epay || '')}</td></tr>
+      <tr><td><b>Telefòn</b></td><td>${esc(k.telefon || '')}</td><td><b>Kont epay</b></td><td>${esc([k.kont_epay_ancien, k.kont_epay].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · '))}</td></tr>
       <tr><td><b>Kòmanse</b></td><td>${fD(k.date_debut)}</td><td><b>Fini</b></td><td>${fD(k.date_fin)}</td></tr></tbody></table>
     <table style="margin-bottom:10px"><thead><tr><th class="n">Prete</th><th class="n">Enterè</th><th class="n">Total pou remèt</th><th class="n">Vèsman / jou</th><th class="n">Deja peye</th><th class="n">Rete</th><th class="n">Penalite</th><th>Eta</th></tr></thead>
       <tbody><tr><td class="n">${fN(k.montant_prete)}</td><td class="n">${k.taux != null ? k.taux + ' %' : ''}</td><td class="n">${fN(k.final)}</td><td class="n">${fN(k.pj)}</td><td class="n">${fN((k.final || 0) - (k.rete || 0))}</td><td class="n"><b>${fN(k.rete)}</b></td><td class="n">${fN(k.penalite)}</td><td>${esc(e.tx)}</td></tr></tbody></table>
@@ -449,7 +454,7 @@ function rPrint() {
     ${R.tx.some((t) => t.statut !== 'confirmed') ? '<p class="nb">* Tranzaksyon an atant oswa rejte : yo pa konte nan total yo.</p>' : ''}
     <p class="nb">Rete sistèm = sa kliyan an dwe apre chak tranzaksyon. Ekar = rete apre deklare (dapre kantite vèsman ajan an deklare) − rete apre sistèm.</p>
     <div class="sig"><div>Kliyan</div><div>Ajan</div><div>Manadjè</div></div></div>`;
-  document.title = `Relve kredi ${k.no_compte}`;
+  document.title = `Relve kredi ${k.ancien_code || k.no_compte}`;
   window.print(); setTimeout(() => { document.title = 'Relve kredi BSO'; }, 500);
 }
 $('rPrint').onclick = rPrint;
