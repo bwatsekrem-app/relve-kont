@@ -112,3 +112,12 @@ td.atc .at-ok{background:#e7f6ed;color:#13653a} td.atc .at-ko{background:#fdecea
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .atcmp.at-v{background:#123524;color:#7fe0a5;border-color:#1f5a3a}
   :root:not([data-theme="light"]) .atcmp.at-r{background:#3a1814;color:#ff9b8a;border-color:#6a2a22}
   :root:not([data-theme="light"]) .atcmp.at-j{background:#3a2f0e;color:#f3cf6b;border-color:#6a5518} }
+
+/* ---------- bouton « afficher le mot de passe » ---------- */
+.mdp{position:relative;display:block}
+.mdp input{padding-right:46px!important;width:100%}
+.mdp-b{position:absolute!important;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0!important;padding:0!important;
+  display:grid;place-items:center;margin:0!important;background:transparent!important;border:0!important;border-radius:8px;color:var(--muted)!important;cursor:pointer;box-shadow:none!important}
+.mdp-b:hover{background:var(--soft)!important;color:var(--brand)!important}
+.mdp-b:focus-visible{outline:2px solid var(--brand2);outline-offset:1px}
+.mdp-b[aria-pressed="true"]{color:var(--brand)!important}

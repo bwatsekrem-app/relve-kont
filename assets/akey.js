@@ -53,6 +53,21 @@
     if (montre) ekran(mwen);
   };
 
+
+  // Bouton « afficher / masquer le mot de passe » sur paj koneksyon an (tout paj yo)
+  const ZYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const ZYE_F = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 5.4-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  function modpasZye() {
+    document.querySelectorAll('#login input[type=password]').forEach((inp) => {
+      if (inp.dataset.zye) return; inp.dataset.zye = '1';
+      const w = document.createElement('span'); w.className = 'mdp'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mdp-b';
+      const mete = (vizib) => { inp.type = vizib ? 'text' : 'password'; b.innerHTML = vizib ? ZYE_F : ZYE; const t = vizib ? 'Masquer le mot de passe' : 'Afficher le mot de passe'; b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', String(vizib)); };
+      b.onclick = () => { const pos = inp.selectionStart; mete(inp.type === 'password'); inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} };
+      mete(false); w.appendChild(b);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', modpasZye); else modpasZye();
   // Dekonekte → pwochen koneksyon an ap montre ekran akèy la ankò
   document.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#btnOut')) { try { sessionStorage.removeItem(VU); } catch (er) {} mwen = null; } }, true);
 })();
