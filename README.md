@@ -40,7 +40,7 @@ Kont Grandon yo (kategori « Grandon », kòd A-BSG-…) gen pwòp onglè yo ; o
 (si yo louvri yon kont Grandon sou Epay, paj la voye l sou onglè Grandon an).
 - Rechèch : `dashboard_kont_chache(p_q, p_kat)` ak p_kat = 'epay' oswa 'grandon'.
 - Airtable : baz « Programme Grandon », tab « Compte Grandon », kolòn « Solde Grandon Definitif ».
-- Jounen ajan : filtè Tout / Epay / Grandon / Kredi, kat « Depo Grandon », kolòn Grandon nan rezime pa ajan.
+- Transactions (ansyen Journée agent) : filtè Tout / Epay / Grandon / Kredi, kat « Depo Grandon », kolòn Grandon nan rezime pa ajan.
 
 ## Design ak ekran akèy
 
