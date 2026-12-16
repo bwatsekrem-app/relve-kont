@@ -218,7 +218,7 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 <div id="login" class="card hide">
   <h1>Relve kont BSO</h1>
   <p class="sub">Konekte ak menm kont ou itilize nan aplikasyon an.</p>
-  <label for="email">Telefòn (8 chif) oswa imèl</label><input id="email" type="text" inputmode="email" autocomplete="username" placeholder="3700 1234">
+  <label for="email">Telefòn (8 chif), non itilizatè oswa imèl</label><input id="email" type="text" inputmode="email" autocomplete="username" placeholder="3700 1234">
   <label for="password">Modpas</label><input id="password" type="password" autocomplete="current-password">
   <div style="margin-top:16px"><button id="btnLogin" style="width:100%">Konekte</button></div>
   <div class="err" id="loginErr"></div>
@@ -294,23 +294,26 @@ async function start() {
   const { data } = await sb.auth.getSession();
   if (data.session) {
     $('login').classList.add('hide'); $('app').classList.remove('hide');
-    sb.auth.getUser().then(({ data }) => { const u = data && data.user; moun = u ? (u.email || '').replace(/^509(\d{8})@ajan\.grandon\.invalid$/, '$1') : ''; });
+    sb.auth.getUser().then(({ data }) => { const u = data && data.user; moun = u ? (u.email || '').replace(/^509(\d{8})@ajan\.grandon\.invalid$/, '$1').replace(/@comptes\.bwatsekrem\.com$/, '') : ''; });
     setTimeout(() => $('rQ').focus(), 50);
     const no = new URLSearchParams(location.search).get('kont'); if (no && !rId) rOuvriNo(no);
   }
   else { $('app').classList.add('hide'); $('login').classList.remove('hide'); }
 }
-// Menm règ ak aplikasyon ajan an : 8 chif telefòn → 509XXXXXXXX@ajan.grandon.invalid
+// 8 chif telefòn → 509XXXXXXXX@ajan.grandon.invalid (menm règ ak aplikasyon ajan an)
 function idanEmail(ident) {
   const t0 = String(ident || '').trim();
   if (t0.includes('@')) return /^[^@\s]+@[^@\s]+$/.test(t0) ? t0.toLowerCase() : null;
   let d = t0.replace(/\D/g, ''); if (d.length === 11 && d.startsWith('509')) d = d.slice(3);
-  return /^\d{8}$/.test(d) ? `509${d}@ajan.grandon.invalid` : null;
+  if (/^\d{8}$/.test(d)) return `509${d}@ajan.grandon.invalid`;
+  // Kontwolè / admin sistèm kontwòl la : non itilizatè → non@comptes.bwatsekrem.com
+  if (/^[A-Za-z][A-Za-z0-9._-]*$/.test(t0)) return `${t0.toLowerCase()}@comptes.bwatsekrem.com`;
+  return null;
 }
 $('btnLogin').onclick = async () => {
   $('loginErr').textContent = ''; $('btnLogin').disabled = true;
   const email = idanEmail($('email').value);
-  if (!email) { $('btnLogin').disabled = false; $('loginErr').textContent = 'Tape 8 chif telefòn ou (oswa imèl ou si w se administratè).'; return; }
+  if (!email) { $('btnLogin').disabled = false; $('loginErr').textContent = 'Tape 8 chif telefòn ou, non itilizatè ou oswa imèl ou.'; return; }
   const { error } = await sb.auth.signInWithPassword({ email, password: $('password').value });
   $('btnLogin').disabled = false;
   if (error) $('loginErr').textContent = 'Koneksyon an echwe : ' + error.message; else start();

@@ -2,7 +2,9 @@
 
 Paj relve kont kliyan Bwat Sekrèm (BSO). Se paj « Relve kont » dashboard v24 la, poukont li.
 
-- Ou konekte ak kont Supabase ou (admin oswa manadjè).
+- Koneksyon : 8 chif telefòn (aplikasyon ajan an), non itilizatè (sistèm kontwòl la) oswa imèl.
+- Ki moun ki ka wè relve yo : admin (1), manadjè (2) ak kontwolè (7) nan `profiles`, ak admin aktif nan `grandon_ajan`.
+  Règ sa a se fonksyon `releve_peut_voir()` nan Supabase (gade `supabase/releve_peut_voir.sql`).
 - Chache yon kont pa nimewo (A-BSG-NC0032, NC0032, CN-VFMJV-YNL) oswa pa non kliyan.
 - Wè relve a pa peryòd, epi enprime l.
 - Ou ka louvri yon kont dirèkteman : `index.html?kont=A-BSI-MV16529`
