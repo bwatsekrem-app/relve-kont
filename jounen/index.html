@@ -422,7 +422,7 @@ function jAtTd(t) {
   const tit = `Airtable : ${m == null ? 'pa jwenn' : fN(m) + ' G'} · Supabase : ${fN(t.solde_kont)} G (solde kont lan jodi a)`;
   if (c.ok === true) return `<td class="atc" title="${tit}"><span class="at-ok">✓</span></td>`;
   if (c.ok === false) return `<td class="atc" title="${tit}"><span class="at-ko">✗ ${fN(m)}</span></td>`;
-  return `<td class="atc mu" title="${tit}">?</td>`;
+  return `<td class="atc" title="${tit}"><span class="at-na">? pa jwenn</span></td>`;
 }
 function jRender() {
   if (!J) return;

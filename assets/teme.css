@@ -98,3 +98,17 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 @keyframes akWave{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-8deg)}45%{transform:rotate(14deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(10deg)}}
 @media (prefers-reduced-motion:reduce){ #akey,#akey *{animation-duration:.01s!important;animation-delay:0s!important} }
 @media print{ .topbar,#akey{display:none!important} }
+
+/* ---------- badj konparezon Airtable : vèt = korek, wouj = pa korek, jòn = pa jwenn kont lan ---------- */
+.atcmp.at-v,.atcmp.at-r,.atcmp.at-j{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:8px;padding:6px 12px;border-radius:999px;font-size:13px;border:1px solid}
+.atcmp.at-v{background:#e7f6ed;color:#13653a;border-color:#b6e2c6}
+.atcmp.at-r{background:#fdecea;color:#a8301f;border-color:#f3c2ba}
+.atcmp.at-j{background:#fff6dc;color:#8a6100;border-color:#f0d995}
+.atcmp.at-v .at-ok,.atcmp.at-r .at-ko,.atcmp.at-j .mu{color:inherit;font-weight:700}
+.atcmp.at-r .mu{color:inherit;opacity:.85}
+.at-na{display:inline-block;padding:1px 8px;border-radius:999px;background:#fff6dc;color:#8a6100;font-size:12px;font-weight:600}
+td.atc .at-ok,td.atc .at-ko{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px}
+td.atc .at-ok{background:#e7f6ed;color:#13653a} td.atc .at-ko{background:#fdecea;color:#a8301f}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .atcmp.at-v{background:#123524;color:#7fe0a5;border-color:#1f5a3a}
+  :root:not([data-theme="light"]) .atcmp.at-r{background:#3a1814;color:#ff9b8a;border-color:#6a2a22}
+  :root:not([data-theme="light"]) .atcmp.at-j{background:#3a2f0e;color:#f3cf6b;border-color:#6a5518} }

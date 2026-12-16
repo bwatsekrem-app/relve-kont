@@ -426,11 +426,11 @@ function rRender() {
 async function rAtLoad() {
   const k = R.kont, kod = String(k.no_compte_ancien || k.no_compte || '').toUpperCase();
   if (R._atKod === kod) return; R._atKod = kod;
-  $('rAt').innerHTML = '<span class="mu">Airtable : chajman…</span>';
+  $('rAt').className = 'atcmp'; $('rAt').innerHTML = '<span class="mu">Airtable : chajman…</span>';
   try {
     const d = await soldeAirtable({ [PAJ_KAT]: [kod] }); if (!R || R._atKod !== kod) return;
     const v = d[PAJ_KAT][kod]; R._at = v; R._atC = atCmp(v, k.solde);
-    $('rAt').innerHTML = `Airtable (Programme Grandon) : <b>${v == null ? '–' : fN(v) + ' G'}</b> · ${R._atC.html}`;
+    $('rAt').innerHTML = `Airtable (Programme Grandon) : <b>${v == null ? '–' : fN(v) + ' G'}</b> · ${R._atC.html}`; $('rAt').className = 'atcmp ' + (R._atC.ok === true ? 'at-v' : R._atC.ok === false ? 'at-r' : 'at-j');
   } catch (e) { $('rAt').innerHTML = `<span class="mu">Airtable : ${esc(errTx(e))}</span> <button type="button" class="ghost" id="rAtRe" style="padding:2px 8px">Reseye</button>`; $('rAtRe').onclick = () => { R._atKod = null; rAtLoad(); }; }
 }
 function rPrint() {
