@@ -154,8 +154,8 @@ dialog .ko{padding:16px 18px;max-height:75vh;overflow:auto}
   .kpi{grid-template-columns:repeat(2,1fr);gap:10px}.kpi .v{font-size:19px}
 }
 </style>
-<link rel="stylesheet" href="../assets/teme.css?v=20261216e">
-<script src="../assets/akey.js?v=20261216e"></script>
+<link rel="stylesheet" href="../assets/teme.css?v=20261216f">
+<script src="../assets/akey.js?v=20261216f"></script>
 <style>
 /* entegrasyon nan Système de transition */
 body:has(#login:not([hidden])) .topbar{display:none}
@@ -176,8 +176,8 @@ main{max-width:1180px}
 </head>
 <body>
 <div class="topbar"><div class="topin">
-  <a class="logo" href="../?v=20261216e"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
-  <nav class="tabs"><a href="../?v=20261216e">Épargne</a><a href="../grandon/?v=20261216e">Grandon</a><a href="../kredi/?v=20261216e">Crédit</a><a href="../jounen/?v=20261216e">Journée agent</a><a href="./?v=20261216e" class="on" aria-current="page">Rapprochement</a></nav>
+  <a class="logo" href="../?v=20261216f"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
+  <nav class="tabs"><a href="../?v=20261216f">Épargne</a><a href="../grandon/?v=20261216f">Grandon</a><a href="../kredi/?v=20261216f">Crédit</a><a href="../jounen/?v=20261216f">Journée agent</a><a href="./?v=20261216f" class="on" aria-current="page">Rapprochement</a></nav>
   <div class="moun"><span class="av" id="mAv"></span><span class="mn"><b id="mNon"></b><small id="mWol"></small></span><button class="ghost" id="btnOut" hidden>Déconnexion</button></div>
 </div></div>
 <span id="envChip" hidden></span><select id="env" hidden><option value="prod">prod</option></select><span id="moun" hidden></span>
@@ -219,6 +219,7 @@ main{max-width:1180px}
 
     <div class="tabs noprint" id="tabs">
       <button data-t="jeneral" class="on">Résumé</button>
+      <button data-t="koresp">Agents</button>
       <span class="aksyon"><button id="csv">⤓ CSV</button><button id="enprime">⎙ Imprimer</button></span>
     </div>
     <div id="vi"></div>
@@ -286,7 +287,7 @@ main{max-width:1180px}
       const x = JSON.parse(sessionStorage.getItem(KLE_SOVE()) || "null");
       if (!x || Date.now() - x.lè > 12 * 3600e3) return false;
       $("deb").value = x.deb; $("fen").value = x.fen; $("gwoupe").checked = x.gwoupe !== false;
-      st.done = x.done; st.imp = x.imp || {}; st.err = x.err || []; st.tab = "jeneral"; // sèl paj ki rete : Résumé st.rubAjan = x.rubAjan || "depot"; st.sekEkar = !!x.sekEkar; st.ajanSel = x.ajanSel || null; st.alias = x.alias || {};
+      st.done = x.done; st.imp = x.imp || {}; st.err = x.err || []; st.tab = x.tab === "koresp" ? "koresp" : "jeneral"; st.rubAjan = x.rubAjan || "depot"; st.sekEkar = !!x.sekEkar; st.ajanSel = x.ajanSel || null; st.alias = x.alias || {};
       $("eta").textContent = st.done ? `Chargé : ${fd(x.deb)} → ${fd(x.fen)} (mémorisé depuis ${new Date(x.lè).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · cliquez sur « Charger » pour actualiser)` : "";
       return true;
     } catch (_) { return false; }
@@ -681,7 +682,7 @@ main{max-width:1180px}
     };
   }
   function rann() {
-    st.tab = "jeneral"; // sèl paj ki rete : Résumé
+    if (st.tab !== "koresp") st.tab = "jeneral"; // paj ki rete : Résumé, Agents
     document.querySelectorAll("#tabs [data-t]").forEach((b) => b.classList.toggle("on", b.dataset.t === st.tab));
     if (st.tab === "sync") return vSync();
     if (st.tab === "skont") return vSkont();
@@ -829,11 +830,11 @@ main{max-width:1180px}
     const kles = new Set(); for (const x of Object.values(st.imp)) { Object.keys(x.imp || {}).forEach((k) => kles.add(k)); Object.keys(x.dec || {}).forEach((k) => kles.add(k)); }
     const uAvèk = new Set((D.tx || []).map((t) => t.u));
     const ajan = (D.ajan || []).filter((a) => uAvèk.has(a.u) || (D.map || []).some((m) => m.u === a.u));
-    const opt = (sel) => `<option value="">(otomatik)</option>` + [...kles].sort().map((k) => `<option ${k === sel ? "selected" : ""}>${esc(k)}</option>`).join("");
+    const opt = (sel) => `<option value="">(automatique)</option>` + [...kles].sort().map((k) => `<option ${k === sel ? "selected" : ""}>${esc(k)}</option>`).join("");
     const man = Object.fromEntries((D.map || []).map((m) => [m.u, m.a]));
-    let h = `<div class="kat"><h2>Ajan Supabase → non kolektè Airtable</h2><div class="wrap"><table><tr><th>Itilizatè Supabase</th><th>Kolektè Airtable (rekonèt)</th><th>Chwazi alamen</th></tr>`;
+    let h = `<div class="kat"><h2>Agents Supabase → nom du collecteur dans Airtable</h2><div class="wrap"><table><tr><th>Utilisateur Supabase</th><th>Collecteur Airtable (reconnu)</th><th>Choix manuel</th></tr>`;
     for (const a of ajan) h += `<tr><td>${esc(a.non)}</td><td>${esc(K.um[a.u] || "")}</td><td><select data-u="${a.u}" data-old="${esc(man[a.u] || "")}">${opt(man[a.u] || "")}</select></td></tr>`;
-    h += `</table></div><div class="note">Sistèm nan rekonèt ajan an otomatikman lè non Airtable la (san A1-/Succu-) parèt nan non Supabase la. Si li pa bon, chwazi non an alamen.</div></div>`;
+    h += `</table></div><div class="note">Le système reconnaît l’agent automatiquement quand le nom Airtable (sans A1-/Succu-) figure dans le nom Supabase. S’il se trompe, choisissez le nom manuellement.</div></div>`;
     // Menm moun, non diferan nan Airtable
     const nonAt = new Set([...kles].map((k) => String(k).trim()));
     for (const n of Object.keys(st.alias || {})) nonAt.add(n);
@@ -844,24 +845,24 @@ main{max-width:1180px}
       const c = lis.filter((x) => x !== n && !st.alias?.[x]).filter((x) => { const v = mo(x); return v.length && v.length < w.length && v.every((t, i) => t === w[i]); });
       return c.length === 1 ? c[0] : null;
     };
-    h += `<div class="kat"><h2>Menm moun, non diferan nan Airtable</h2><div class="wrap"><table><tr><th>Non nan Airtable</th><th>Se menm moun ak…</th><th></th></tr>`;
+    h += `<div class="kat"><h2>Même personne, noms différents dans Airtable</h2><div class="wrap"><table><tr><th>Nom dans Airtable</th><th>C’est la même personne que…</th><th></th></tr>`;
     for (const n of lis) {
       const cur = st.alias?.[n] || "", s = !cur && sij(n);
-      const o = `<option value="">(li menm)</option>` + lis.filter((x) => x !== n).map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
-      h += `<tr><td>${esc(n)}</td><td><select data-al="${esc(n)}">${o}</select></td><td>${s ? `<button class="pri" data-sij="${esc(n)}" data-v="${esc(s)}">Konbine ak « ${esc(s)} »</button>` : cur ? '<span class="chip ok">konbine</span>' : ""}</td></tr>`;
+      const o = `<option value="">(aucun regroupement)</option>` + lis.filter((x) => x !== n).map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
+      h += `<tr><td>${esc(n)}</td><td><select data-al="${esc(n)}">${o}</select></td><td>${s ? `<button class="pri" data-sij="${esc(n)}" data-v="${esc(s)}">Regrouper avec « ${esc(s)} »</button>` : cur ? '<span class="chip ok">regroupé</span>' : ""}</td></tr>`;
     }
-    h += `</table></div><div class="note">Lè yon ajan parèt ak 2 non (pa egzanp « Barbara Rock » nan Importation ak « Barbara » nan Declaration), chwazi non pou konte l la. Chif yo ap mete ansanm sou yon sèl liy.</div></div>`;
+    h += `</table></div><div class="note">Quand un agent apparaît sous 2 noms (par exemple « Barbara Rock » dans l’Importation et « Barbara » dans la Declaration), choisissez le nom sous lequel le compter. Les chiffres seront regroupés sur une seule ligne.</div></div>`;
     $("vi").innerHTML = h;
     const meteAl = async (n, v) => {
       const { data, error } = await sb.rpc("rapw_alias_mete", { p_non: n, p_vre: v || null });
-      if (error) return mesaj("Erè", esc(error.message), "er");
+      if (error) return mesaj("Erreur", esc(error.message), "er");
       st.alias = data || {}; sove(); rann();
     };
     $("vi").querySelectorAll("select[data-al]").forEach((x) => (x.onchange = () => meteAl(x.dataset.al, x.value)));
     $("vi").querySelectorAll("[data-sij]").forEach((b) => (b.onclick = () => meteAl(b.dataset.sij, b.dataset.v)));
     $("vi").querySelectorAll("select[data-u]").forEach((s) => (s.onchange = async () => {
       const { error } = await sb.rpc("rapw_ajan_konekte", { p_user: s.dataset.u, p_nom: s.value || null });
-      if (error) return mesaj("Erè", esc(error.message), "er");
+      if (error) return mesaj("Erreur", esc(error.message), "er");
       const r = await sb.rpc("rapw_sentez", { p_deb: st.done.deb, p_fen: st.done.fen });
       if (!r.error) st.done = r.data;
       rann();
@@ -1414,7 +1415,7 @@ main{max-width:1180px}
     const rows = [...$("vi").querySelectorAll("table")].flatMap((tb) => [...tb.rows].map((r) => [...r.cells].map((c) => '"' + c.innerText.replace(/"/g, '""').replace(/\s+/g, " ").trim() + '"').join(";")));
     const blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = `rapprochement-resume-${$("deb").value}_${$("fen").value}.csv`; a.click();
+    a.download = `rapprochement-${st.tab === "koresp" ? "agents" : "resume"}-${$("deb").value}_${$("fen").value}.csv`; a.click();
   };
 
   kòmanse();
