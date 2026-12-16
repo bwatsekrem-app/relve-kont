@@ -1,0 +1,1 @@
+-- Migrasyon "releve_mwen" (16 des 2026) : releve_mwen() → { non, wol } pou moun ki konekte a (ekran akèy).

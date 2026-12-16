@@ -41,3 +41,9 @@ Kont Grandon yo (kategori « Grandon », kòd A-BSG-…) gen pwòp onglè yo ; o
 - Rechèch : `dashboard_kont_chache(p_q, p_kat)` ak p_kat = 'epay' oswa 'grandon'.
 - Airtable : baz « Programme Grandon », tab « Compte Grandon », kolòn « Solde Grandon Definitif ».
 - Jounen ajan : filtè Tout / Epay / Grandon / Kredi, kat « Depo Grandon », kolòn Grandon nan rezime pa ajan.
+
+## Design ak ekran akèy
+
+- `assets/teme.css` : teme komen 4 paj yo (ba anlè, kat, tablo, paj koneksyon, ekran akèy). Li chaje apre stil chak paj.
+- `assets/akey.js` : ekran « Hello, [non] 👋 » apre koneksyon (yon fwa pa sesyon) ak non + wòl moun nan nan ba anlè a.
+  Non an soti nan fonksyon Supabase `releve_mwen()` (grandon_ajan.nom, sinon profiles).

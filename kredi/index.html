@@ -216,22 +216,33 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (max-width:640px){ h1.app{font-size:17px;white-space:normal} }
 .p-sk{background:rgba(199,138,18,.18);color:#8a5a00;white-space:nowrap} .at-ok{color:var(--ok);font-weight:600} .at-ko{color:var(--bad);font-weight:600} .atcmp{margin-top:6px;font-size:13px} .mu{color:var(--muted)} td.atc{white-space:nowrap}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/teme.css">
+<script src="../assets/akey.js"></script>
 </head>
 <body>
-<div id="login" class="card hide">
-  <h1>Système de transition – Service Contrôle</h1>
-  <p class="sub">Konekte ak menm kont ou itilize nan aplikasyon an.</p>
+<div id="login" class="hide"><div class="lg-card">
+  <div class="lg-side"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span>
+    <h2>Système de transition</h2><p>Service Contrôle · Bwat Sekrèm</p>
+    <ul><li>Relve kont epay, Grandon ak kredi</li><li>Tranzaksyon chak ajan, jou pa jou</li><li>Etikèt san kanè ak ekar solde</li><li>Konparezon solde ak Airtable</li></ul>
+    <div class="lg-pye">Aksè : admin, manadjè ak kontwolè</div></div>
+  <div class="lg-form"><h1>Konekte</h1>
+  <p class="sub">Sèvi ak menm kont ou itilize nan aplikasyon an.</p>
   <label for="email">Telefòn (8 chif), non itilizatè oswa imèl</label><input id="email" type="text" inputmode="email" autocomplete="username" placeholder="3700 1234">
   <label for="password">Modpas</label><input id="password" type="password" autocomplete="current-password">
   <div style="margin-top:16px"><button id="btnLogin" style="width:100%">Konekte</button></div>
   <div class="err" id="loginErr"></div>
+  </div></div>
 </div>
 
-<div id="app" class="wrap hide">
-  <header class="top">
-    <div class="brandrow"><h1 class="app">Système de transition <span class="ver">Service Contrôle</span></h1><nav class="tabs"><a href="../">Epay</a><a href="../grandon/">Grandon</a><a href="./" class="on" aria-current="page">Kredi</a><a href="../jounen/">Jounen ajan</a></nav></div>
-    <button class="ghost" id="btnOut">Dekonekte</button>
-  </header>
+<div id="app" class="hide">
+  <header class="topbar"><div class="topin">
+    <a class="logo" href="../"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
+    <nav class="tabs"><a href="../">Epay</a><a href="../grandon/">Grandon</a><a href="./" class="on" aria-current="page">Kredi</a><a href="../jounen/">Jounen ajan</a></nav>
+    <div class="moun"><span class="av" id="mAv"></span><span class="mn"><b id="mNon"></b><small id="mWol"></small></span><button class="ghost" id="btnOut">Dekonekte</button></div>
+  </div></header>
+  <main class="wrap">
 
   <div id="pg-relve">
     <section class="card rsearch">
@@ -268,6 +279,7 @@ h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (ma
       <p class="foot">Rete = sa kliyan an dwe toujou sou total pou remèt la (kapital + enterè). Peman diminye rete a; yon extourne anile yon peman epi remonte rete a. Penalite yo peye apa : yo pa chanje rete a. Vèsman deklare = kantite vèsman ajan an di kliyan an peye (rete apre deklare = total pou remèt − vèsman deklare × vèsman pa jou). Ekar = rete apre deklare − rete apre sistèm. Vèsman atann = jou kolèk depi kòmansman kredi a (tout jou eksepte dimanch ak jou ferye), jiska fen kontra a. Tranzaksyon an atant parèt an italik; yo pa konte nan total yo.</p>
     </div>
   </div>
+</main>
 </div>
 
 <script>
@@ -303,6 +315,7 @@ async function start() {
   const { data } = await sb.auth.getSession();
   if (data.session) {
     $('login').classList.add('hide'); $('app').classList.remove('hide');
+    if (window.scAkey) scAkey(sb);
     sb.auth.getUser().then(({ data }) => { const u = data && data.user; moun = u ? (u.email || '').replace(/^509(\d{8})@ajan\.grandon\.invalid$/, '$1').replace(/@comptes\.bwatsekrem\.com$/, '') : ''; });
     setTimeout(() => $('rQ').focus(), 50);
     const no = new URLSearchParams(location.search).get('kont'); if (no && !rId) rOuvriNo(no);
