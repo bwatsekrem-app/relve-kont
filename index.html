@@ -212,6 +212,7 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 .rk{display:grid;grid-template-columns:80px 1fr 58px;gap:10px;align-items:center;margin:10px 0;font-size:14px;font-variant-numeric:tabular-nums}
 .rk .bar{height:14px;border-radius:4px;background:var(--warn);min-width:3px} .rk small{color:var(--muted)} .rk b{text-align:right}
 @media (max-width:640px){ .hn{display:none} .kpi .big{font-size:28px} .srow{grid-template-columns:110px 1fr 36px} }
+.tabs a{display:inline-block;color:var(--muted);border-radius:7px;padding:6px 14px;font-weight:600;text-decoration:none} .tabs a.on{background:var(--brand);color:#fff}
 </style>
 </head>
 <body>
@@ -226,7 +227,7 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 
 <div id="app" class="wrap hide">
   <header class="top">
-    <div class="brandrow"><h1>BSO <span class="ver">Relve kont</span></h1></div>
+    <div class="brandrow"><h1>BSO <span class="ver">Relve kont</span></h1><nav class="tabs"><a href="./" class="on" aria-current="page">Epay</a><a href="kredi/">Kredi</a></nav></div>
     <button class="ghost" id="btnOut">Dekonekte</button>
   </header>
 

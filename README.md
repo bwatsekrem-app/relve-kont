@@ -10,3 +10,9 @@ Paj relve kont kliyan Bwat Sekrèm (BSO). Se paj « Relve kont » dashboard v24 
 - Ou ka louvri yon kont dirèkteman : `index.html?kont=A-BSI-MV16529`
 
 Done yo soti nan Supabase (fonksyon `dashboard_kont_chache` ak `dashboard_releve`).
+
+## Relve kredi (`kredi/`)
+
+Paj `kredi/` montre relve yon kont kredi : montan prete, total pou remèt, sa ki deja peye, vèsman ki fèt ak sa ki atann (reta oswa davans), epi chak peman, penalite ak extourne.
+Lyen dirèk : `kredi/?kont=A-SC-HR01146`. Menm koneksyon ak menm dwa aksè ak paj epay la.
+Fonksyon Supabase : `dashboard_kredi_chache` ak `dashboard_releve_kredi` (gade `supabase/releve_kredi.sql`).

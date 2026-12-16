@@ -1,0 +1,6 @@
+-- Migrasyon "releve_kredi_fonksyon" (deja aplike sou Supabase, 16 des 2026).
+-- dashboard_kredi_chache(p_q text)  : chache kont kredi pa no_compte, ancien_code, non oswa kòd kliyan.
+-- dashboard_releve_kredi(p_id uuid, p_deb date, p_fen date) : kont + fich (controle_fiche_compte) + tranzaksyon.
+-- De fonksyon yo tcheke public.releve_peut_voir() (admin, manadjè, kontwolè, admin Grandon).
+-- Rete apre deklare = montant_final − versement_declare × paiement_journalier.
+-- Pou wè definisyon konplè a : select pg_get_functiondef('public.dashboard_releve_kredi(uuid,date,date)'::regprocedure);
