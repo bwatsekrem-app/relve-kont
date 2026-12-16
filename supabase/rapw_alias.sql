@@ -1,0 +1,1 @@
+-- Migrasyon "rapw_alias_mete_ranvese" (16 des 2026) : rapw_alias_mete aksepte ranvèse yon regroupman (A→B lè B→A egziste) ak swiv chèn (A→B lè B→C ⇒ A→C), mesaj an fransè.
