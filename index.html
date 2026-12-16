@@ -216,9 +216,9 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 </head>
 <body>
 <div id="login" class="card hide">
-  <h1>Dashboard Kliyan BSO</h1>
-  <p class="sub">Konekte ak kont Supabase ou (admin oswa manadjè).</p>
-  <label for="email">Imèl</label><input id="email" type="email" autocomplete="username">
+  <h1>Relve kont BSO</h1>
+  <p class="sub">Konekte ak menm kont ou itilize nan aplikasyon an.</p>
+  <label for="email">Telefòn (8 chif) oswa imèl</label><input id="email" type="text" inputmode="email" autocomplete="username" placeholder="3700 1234">
   <label for="password">Modpas</label><input id="password" type="password" autocomplete="current-password">
   <div style="margin-top:16px"><button id="btnLogin" style="width:100%">Konekte</button></div>
   <div class="err" id="loginErr"></div>
@@ -294,15 +294,24 @@ async function start() {
   const { data } = await sb.auth.getSession();
   if (data.session) {
     $('login').classList.add('hide'); $('app').classList.remove('hide');
-    sb.auth.getUser().then(({ data }) => { const u = data && data.user; moun = u ? (u.email || '') : ''; });
+    sb.auth.getUser().then(({ data }) => { const u = data && data.user; moun = u ? (u.email || '').replace(/^509(\d{8})@ajan\.grandon\.invalid$/, '$1') : ''; });
     setTimeout(() => $('rQ').focus(), 50);
     const no = new URLSearchParams(location.search).get('kont'); if (no && !rId) rOuvriNo(no);
   }
   else { $('app').classList.add('hide'); $('login').classList.remove('hide'); }
 }
+// Menm règ ak aplikasyon ajan an : 8 chif telefòn → 509XXXXXXXX@ajan.grandon.invalid
+function idanEmail(ident) {
+  const t0 = String(ident || '').trim();
+  if (t0.includes('@')) return /^[^@\s]+@[^@\s]+$/.test(t0) ? t0.toLowerCase() : null;
+  let d = t0.replace(/\D/g, ''); if (d.length === 11 && d.startsWith('509')) d = d.slice(3);
+  return /^\d{8}$/.test(d) ? `509${d}@ajan.grandon.invalid` : null;
+}
 $('btnLogin').onclick = async () => {
   $('loginErr').textContent = ''; $('btnLogin').disabled = true;
-  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+  const email = idanEmail($('email').value);
+  if (!email) { $('btnLogin').disabled = false; $('loginErr').textContent = 'Tape 8 chif telefòn ou (oswa imèl ou si w se administratè).'; return; }
+  const { error } = await sb.auth.signInWithPassword({ email, password: $('password').value });
   $('btnLogin').disabled = false;
   if (error) $('loginErr').textContent = 'Koneksyon an echwe : ' + error.message; else start();
 };
