@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relve kredi BSO</title>
+<title>Relve kredi · Système de transition – Service Contrôle</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{
@@ -213,11 +213,12 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 .rk .bar{height:14px;border-radius:4px;background:var(--warn);min-width:3px} .rk small{color:var(--muted)} .rk b{text-align:right}
 @media (max-width:640px){ .hn{display:none} .kpi .big{font-size:28px} .srow{grid-template-columns:110px 1fr 36px} }
 .tabs a{display:inline-block;color:var(--muted);border-radius:7px;padding:6px 14px;font-weight:600;text-decoration:none} .tabs a.on{background:var(--brand);color:#fff}
+h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (max-width:640px){ h1.app{font-size:17px;white-space:normal} }
 </style>
 </head>
 <body>
 <div id="login" class="card hide">
-  <h1>Relve kredi BSO</h1>
+  <h1>Système de transition – Service Contrôle</h1>
   <p class="sub">Konekte ak menm kont ou itilize nan aplikasyon an.</p>
   <label for="email">Telefòn (8 chif), non itilizatè oswa imèl</label><input id="email" type="text" inputmode="email" autocomplete="username" placeholder="3700 1234">
   <label for="password">Modpas</label><input id="password" type="password" autocomplete="current-password">
@@ -227,7 +228,7 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 
 <div id="app" class="wrap hide">
   <header class="top">
-    <div class="brandrow"><h1>BSO <span class="ver">Relve kont</span></h1><nav class="tabs"><a href="../">Epay</a><a href="./" class="on" aria-current="page">Kredi</a><a href="../jounen/">Jounen ajan</a></nav></div>
+    <div class="brandrow"><h1 class="app">Système de transition <span class="ver">Service Contrôle</span></h1><nav class="tabs"><a href="../">Epay</a><a href="./" class="on" aria-current="page">Kredi</a><a href="../jounen/">Jounen ajan</a></nav></div>
     <button class="ghost" id="btnOut">Dekonekte</button>
   </header>
 
@@ -439,7 +440,7 @@ function rPrint() {
   const rows = R.tx.map((t) => { const ek = ekarK(t), at = t.statut !== 'confirmed', p = pemanK(t);
     return `<tr class="${at ? 'at' : ''}"><td>${fD(t.date_transaction)}</td><td>${esc(rTip(t))}${at ? ' *' : ''}</td><td class="n">${p ? (p < 0 ? '−' : '') + fN(Math.abs(p)) : ''}</td><td class="n">${t.tip === 'Penalite' ? fN(t.montant) : ''}</td><td class="n">${t.decl != null ? fN(t.decl) : ''}</td><td class="n">${fS(t.rap_d)}</td><td class="n"><b>${fS(t.rap_s)}</b></td><td class="n">${ek ? '<b>' + fN(t.rap_d - t.rap_s) + '</b>' : ''}</td><td>${esc(t.ajan || '')}</td></tr>`; }).join('');
   $('printArea').innerHTML = `<div class="pr">
-    <div class="ph"><div><h1>Bwat Sekrem — Relve kont kredi</h1><div style="font-size:12px;margin-top:2px">${fD(R.deb)} → ${fD(R.fen)}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
+    <div class="ph"><div><h1>Bwat Sekrem · Service Contrôle — Relve kont kredi</h1><div style="font-size:12px;margin-top:2px">${fD(R.deb)} → ${fD(R.fen)}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
     <table style="margin-bottom:10px"><tbody>
       <tr><td style="width:18%"><b>Kliyan</b></td><td>${esc(k.kliyan)}</td><td style="width:18%"><b>Kont kredi</b></td><td>${esc(k.ancien_code || k.no_compte)} · Supabase ${esc(k.no_compte)}</td></tr>
       <tr><td><b>Tip</b></td><td>${esc([k.type, k.cycle].filter(Boolean).join(' · '))}</td><td><b>Ajan</b></td><td>${esc(k.ajan || '')}</td></tr>
@@ -455,7 +456,7 @@ function rPrint() {
     <p class="nb">Rete sistèm = sa kliyan an dwe apre chak tranzaksyon. Ekar = rete apre deklare (dapre kantite vèsman ajan an deklare) − rete apre sistèm.</p>
     <div class="sig"><div>Kliyan</div><div>Ajan</div><div>Manadjè</div></div></div>`;
   document.title = `Relve kredi ${k.ancien_code || k.no_compte}`;
-  window.print(); setTimeout(() => { document.title = 'Relve kredi BSO'; }, 500);
+  window.print(); setTimeout(() => { document.title = 'Relve kredi · Système de transition – Service Contrôle'; }, 500);
 }
 $('rPrint').onclick = rPrint;
 $('rRef').onclick = async () => {

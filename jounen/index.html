@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jounen ajan BSO</title>
+<title>Jounen ajan · Système de transition – Service Contrôle</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{
@@ -214,11 +214,12 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 @media (max-width:640px){ .hn{display:none} .kpi .big{font-size:28px} .srow{grid-template-columns:110px 1fr 36px} }
 .tabs a{display:inline-block;color:var(--muted);border-radius:7px;padding:6px 14px;font-weight:600;text-decoration:none} .tabs a.on{background:var(--brand);color:#fff}
 .jtip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap} .jtip.kr{background:#eef0fb;color:#3b4aa0} #jRez tbody tr{cursor:pointer} #jRez tbody tr.on td{background:var(--soft)} .jbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center} .jbar select{min-width:200px} #jT td.kt a{color:var(--brand);text-decoration:none;font-weight:600} #jT td.kt a:hover{text-decoration:underline} #jT td.kt small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (max-width:640px){ h1.app{font-size:17px;white-space:normal} }
 </style>
 </head>
 <body>
 <div id="login" class="card hide">
-  <h1>Jounen ajan BSO</h1>
+  <h1>Système de transition – Service Contrôle</h1>
   <p class="sub">Konekte ak menm kont ou itilize nan aplikasyon an.</p>
   <label for="email">Telefòn (8 chif), non itilizatè oswa imèl</label><input id="email" type="text" inputmode="email" autocomplete="username" placeholder="3700 1234">
   <label for="password">Modpas</label><input id="password" type="password" autocomplete="current-password">
@@ -228,7 +229,7 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 
 <div id="app" class="wrap hide">
   <header class="top">
-    <div class="brandrow"><h1>BSO <span class="ver">Jounen ajan</span></h1><nav class="tabs"><a href="../">Epay</a><a href="../kredi/">Kredi</a><a href="./" class="on" aria-current="page">Jounen ajan</a></nav></div>
+    <div class="brandrow"><h1 class="app">Système de transition <span class="ver">Service Contrôle</span></h1><nav class="tabs"><a href="../">Epay</a><a href="../kredi/">Kredi</a><a href="./" class="on" aria-current="page">Jounen ajan</a></nav></div>
     <button class="ghost" id="btnOut">Dekonekte</button>
   </header>
 
@@ -438,7 +439,7 @@ function jPrint() {
       ts.map((t, i) => `<tr class="${t.statut !== 'confirmed' ? 'at' : ''}"><td class="n">${i + 1}</td><td>${jLe(t)}</td><td>${esc(t.kont || t.kont_sb || '')}</td><td>${esc(t.kliyan)}</td><td>${t.fanmi === 'kredi' ? 'Kredi · ' : ''}${esc(jTip(t))}${t.statut !== 'confirmed' ? ' *' : ''}</td><td class="n">${jSiy(t) < 0 ? '−' : ''}${fN(t.montant)}</td><td class="n">${fS(t.av_d)}</td><td class="n">${fS(t.ap_d)}</td><td class="n">${fS(t.ap_s)}</td><td class="n">${jEkar(t) ? '<b>' + fN(t.ap_d - t.ap_s) + '</b>' : ''}</td></tr>`).join('') +
       `<tr class="st"><td colspan="5">Depo ${fN(x.depo)} · Retrè ${fN(x.retre)} · Frè ${fN(x.fre)} · Kredi ${fN(x.kredi + x.penalite)} — Kolekte</td><td class="n">${fN(x.kol)}</td><td colspan="4">Nèt kès ${fN(x.kol - x.retre)}${x.ek ? ' · ' + x.ek + ' ekar' : ''}</td></tr></tbody></table></div>`; }).join('');
   $('printArea').innerHTML = `<div class="pr">
-    <div class="ph"><div><h1>Bwat Sekrem — Tranzaksyon jounen ajan</h1><div style="font-size:12px;margin-top:2px">${fD(J.dat)} ${J.dat.slice(0, 4)} · ${a ? 'Ajan : ' + esc(a) : 'Tout ajan'}${jFan ? ' · ' + (jFan === 'epay' ? 'Epay' : 'Kredi') : ''}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
+    <div class="ph"><div><h1>Bwat Sekrem · Service Contrôle — Tranzaksyon jounen ajan</h1><div style="font-size:12px;margin-top:2px">${fD(J.dat)} ${J.dat.slice(0, 4)} · ${a ? 'Ajan : ' + esc(a) : 'Tout ajan'}${jFan ? ' · ' + (jFan === 'epay' ? 'Epay' : 'Kredi') : ''}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
     <table style="margin-bottom:10px"><thead><tr><th class="n">Tranzaksyon</th><th class="n">Depo</th><th class="n">Retrè</th><th class="n">Frè</th><th class="n">Peman kredi</th><th class="n">Kolekte</th><th class="n">Nèt kès</th></tr></thead>
       <tbody><tr><td class="n">${tx.length}</td><td class="n">${fN(s.depo)}</td><td class="n">${fN(s.retre)}</td><td class="n">${fN(s.fre)}</td><td class="n">${fN(s.kredi + s.penalite)}</td><td class="n"><b>${fN(s.kol)}</b></td><td class="n">${fN(s.kol - s.retre)}</td></tr></tbody></table>
     ${blk || '<p>Okenn tranzaksyon.</p>'}
@@ -446,7 +447,7 @@ function jPrint() {
     <p class="nb">Kolekte = depo + frè + peman kredi + penalite. Nèt kès = kolekte − retrè. Ekar = solde apre deklare − solde apre sistèm.</p>
     <div class="sig"><div>Ajan</div><div>Kesye</div><div>Manadjè</div></div></div>`;
   document.title = `Jounen ${J.dat}${a ? ' ' + a : ''}`;
-  window.print(); setTimeout(() => { document.title = 'Jounen ajan BSO'; }, 500);
+  window.print(); setTimeout(() => { document.title = 'Jounen ajan · Système de transition – Service Contrôle'; }, 500);
 }
 $('jPrint').onclick = jPrint;
 /* ---------- Tri sou tout kolòn (tablo ak lis) ---------- */

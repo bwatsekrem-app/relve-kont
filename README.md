@@ -1,4 +1,6 @@
-# Relve kont BSO
+# Système de transition – Service Contrôle
+
+Ansyen non : Relve kont BSO.
 
 Paj relve kont kliyan Bwat Sekrèm (BSO). Se paj « Relve kont » dashboard v24 la, poukont li.
 
