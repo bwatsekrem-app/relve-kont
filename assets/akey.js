@@ -4,8 +4,8 @@
   const VU = 'sc_akey_vu';
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const inisyal = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((m) => m[0].toUpperCase()).join('') || '🙂';
-  const JOU = ['Dimanch', 'Lendi', 'Madi', 'Mèkredi', 'Jedi', 'Vandredi', 'Samdi'];
-  const MWA = ['janvye', 'fevriye', 'mas', 'avril', 'me', 'jen', 'jiyè', 'out', 'septanm', 'oktòb', 'novanm', 'desanm'];
+  const JOU = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  const MWA = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   let mwen = null;
 
   function chip(m) {
@@ -17,17 +17,17 @@
 
   function ekran(m) {
     const d = new Date(), h = d.getHours();
-    const salye = h < 12 ? 'Bonjou' : 'Bonswa';
+    const salye = h < 18 ? 'Bonjour' : 'Bonsoir';
     const prenon = m && m.non ? String(m.non).trim() : '';
     const el = document.createElement('div');
-    el.id = 'akey'; el.setAttribute('role', 'status'); el.title = 'Klike pou kontinye';
+    el.id = 'akey'; el.setAttribute('role', 'status'); el.title = 'Cliquer pour continuer';
     el.innerHTML = `<div class="ak">
       <div class="ak-av">${esc(inisyal(prenon))}</div>
       <h1>Hello${prenon ? ', ' + esc(prenon) : ''} <span class="wave">👋</span></h1>
-      <p>${salye} ! Byenvini sou <b>Système de transition</b> – Service Contrôle.</p>
+      <p>${salye} ! Bienvenue sur <b>Système de transition</b> – Service Contrôle.</p>
       <p style="margin-top:4px;font-size:14px">${JOU[d.getDay()]} ${d.getDate()} ${MWA[d.getMonth()]} ${d.getFullYear()}</p>
       ${m && m.wol ? `<span class="ak-wol">${esc(m.wol)}</span>` : ''}
-      <div class="ak-bar"><i></i></div><small>Klike pou kontinye</small></div>`;
+      <div class="ak-bar"><i></i></div><small>Cliquez pour continuer</small></div>`;
     document.body.appendChild(el);
     let fini = false;
     const ale = () => { if (fini) return; fini = true; el.classList.add('ale'); setTimeout(() => el.remove(), 500); };

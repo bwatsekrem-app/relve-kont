@@ -1,0 +1,1 @@
+-- Migrasyon "releve_mesaj_fransè" (16 des 2026) : mesaj « Accès refusé… » an fransè nan 5 fonksyon dashboard_*, wòl releve_mwen() an fransè (Administrateur, Manager, Contrôleur).
