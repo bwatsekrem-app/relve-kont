@@ -154,8 +154,8 @@ dialog .ko{padding:16px 18px;max-height:75vh;overflow:auto}
   .kpi{grid-template-columns:repeat(2,1fr);gap:10px}.kpi .v{font-size:19px}
 }
 </style>
-<link rel="stylesheet" href="../assets/teme.css?v=20261216f">
-<script src="../assets/akey.js?v=20261216f"></script>
+<link rel="stylesheet" href="../assets/teme.css?v=20261216g">
+<script src="../assets/akey.js?v=20261216g"></script>
 <style>
 /* entegrasyon nan Système de transition */
 body:has(#login:not([hidden])) .topbar{display:none}
@@ -165,6 +165,13 @@ body:has(#login:not([hidden])) .topbar{display:none}
 .topbar button{min-height:0}
 main{max-width:1180px}
 .tabs#tabs{margin-top:0}
+tr.klik{cursor:pointer} tr.klik:hover td{background:var(--pri-t)!important} tr.klik.ouv td{background:var(--pri-t);font-weight:600}
+tr.klik .chv{display:inline-block;width:14px;color:var(--pri)}
+tr.sub td{background:#f7fafb;font-size:13px;border-bottom-color:#edf2f4} tr.sub td:first-child{padding-left:34px}
+tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
+.neg{color:var(--er)} tr.sub-tet td{padding-top:8px;padding-bottom:8px;color:var(--mut);font-size:12.5px;text-align:left!important}
+.ajlnk{background:none!important;border:0!important;padding:0!important;min-height:0!important;color:var(--pri)!important;font-weight:600;text-decoration:underline;cursor:pointer;box-shadow:none!important}
+@media (prefers-color-scheme:dark){ tr.sub td{background:#13202a} }
 .topbar .logo{width:auto;height:auto;background:none;border-radius:0;display:flex;place-items:initial}
 .topbar .moun::before{display:none}
 .topbar .tabs a,.topbar .logo{text-decoration:none}
@@ -176,8 +183,8 @@ main{max-width:1180px}
 </head>
 <body>
 <div class="topbar"><div class="topin">
-  <a class="logo" href="../?v=20261216f"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
-  <nav class="tabs"><a href="../?v=20261216f">Épargne</a><a href="../grandon/?v=20261216f">Grandon</a><a href="../kredi/?v=20261216f">Crédit</a><a href="../jounen/?v=20261216f">Journée agent</a><a href="./?v=20261216f" class="on" aria-current="page">Rapprochement</a></nav>
+  <a class="logo" href="../?v=20261216g"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
+  <nav class="tabs"><a href="../?v=20261216g">Épargne</a><a href="../grandon/?v=20261216g">Grandon</a><a href="../kredi/?v=20261216g">Crédit</a><a href="../jounen/?v=20261216g">Journée agent</a><a href="./?v=20261216g" class="on" aria-current="page">Rapprochement</a></nav>
   <div class="moun"><span class="av" id="mAv"></span><span class="mn"><b id="mNon"></b><small id="mWol"></small></span><button class="ghost" id="btnOut" hidden>Déconnexion</button></div>
 </div></div>
 <span id="envChip" hidden></span><select id="env" hidden><option value="prod">prod</option></select><span id="moun" hidden></span>
@@ -750,12 +757,29 @@ main{max-width:1180px}
       ${vers ? `<div class="k ak"><div class="l">Versements · Données importées</div><div class="v">${nf(imp(vers.t))}</div><div class="s">Declaration : ${nf(vers.t.d)}</div></div>` : `<div class="k ${ajSan.size ? "av" : "ok"}"><div class="l">Agents sans rapport</div><div class="v">${ajSan.size}</div><div class="s">Absents de Declaration Agent</div></div>`}
     </div>`;
     h += `<div class="kat"><h2>Total général · ${st.ajanSel ? esc(st.ajanSel) : "tous les agents"}</h2><div class="wrap"><table>${antet("Rubrique")}`;
-    for (const x of rows) h += liy(esc(x.l), x.t, x.r, "", x.ekAj);
+    for (const x of rows) {
+      const ouv = st.rubOuv === x.r;
+      h += liy(`<span class="chv">${ouv ? "▾" : "▸"}</span> ${esc(x.l)}`, x.t, x.r, `class="klik${ouv ? " ouv" : ""}" data-rub="${x.r}" title="Cliquer pour voir les agents de cette rubrique"`, x.ekAj);
+      if (ouv) h += detRub(K, x.r);
+    }
     h += `</table></div><div class="note"><b>Données importées</b> = Supabase validé + Supabase en attente + Importation Globale. <b>Écart</b> = Données importées − Declaration Agent.
       Le montant en <span class="chip er">double</span> correspond aux lignes de l’Importation Globale déjà présentes dans l’application (même compte, même rubrique, même montant, même jour).
       Les copies de l’historique Airtable importées dans Supabase ne sont pas comptées côté Supabase (elles sont déjà dans l’Importation Globale).
-      Le signe <span class="chip av">⚠ n agent(s)</span> indique que des agents ont un écart dans la rubrique, même si le total peut être 0 (les écarts se compensent). Utilisez le filtre « Agent » pour les voir.</div></div>`;
+      Le signe <span class="chip av">⚠ n agent(s)</span> indique que des agents ont un écart dans la rubrique, même si le total peut être 0 (les écarts se compensent).
+      <b>Cliquez sur une rubrique</b> pour voir le détail par agent (les agents avec écart en premier) ; cliquez sur le nom d’un agent pour filtrer toute la page sur lui.</div></div>`;
     $("vi").innerHTML = h;
+    $("vi").querySelectorAll("tr[data-rub]").forEach((tr) => (tr.onclick = () => { st.rubOuv = st.rubOuv === tr.dataset.rub ? null : tr.dataset.rub; rann(); }));
+    $("vi").querySelectorAll("[data-aj]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); st.ajanSel = b.dataset.aj; st.rubOuv = null; rann(); sove(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
+  }
+  // Detay yon rubrik : chak ajan (sa ki gen ekar an premye)
+  function detRub(K, r) {
+    const lis = Object.entries(totAjan(K, r)).filter(([, c]) => c.s || c.sa || c.i || c.d)
+      .map(([k, c]) => ({ k, c, e: Math.round(imp(c) - c.d) }))
+      .sort((a, b) => Math.abs(b.e) - Math.abs(a.e) || a.k.localeCompare(b.k, "fr"));
+    const nEk = lis.filter((x) => x.e).length;
+    let h = `<tr class="sub sub-tet"><td colspan="7">${nEk ? `<b class="neg">${nEk} agent(s) avec écart</b>` : "<b>Aucun agent avec écart</b>"} · ${lis.length} agent(s) dans cette rubrique</td></tr>`;
+    for (const x of lis) h += liy(`<button type="button" class="ajlnk" data-aj="${esc(x.k)}" title="Afficher seulement cet agent">${esc(x.k)}</button>`, x.c, r, `class="sub${x.e ? " ek" : ""}"`);
+    return h;
   }
   function totAjan(K, r) {
     const T = {};
