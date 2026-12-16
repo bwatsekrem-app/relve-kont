@@ -213,9 +213,10 @@ th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
 .rk .bar{height:14px;border-radius:4px;background:var(--warn);min-width:3px} .rk small{color:var(--muted)} .rk b{text-align:right}
 @media (max-width:640px){ .hn{display:none} .kpi .big{font-size:28px} .srow{grid-template-columns:110px 1fr 36px} }
 .tabs a{display:inline-block;color:var(--muted);border-radius:7px;padding:6px 14px;font-weight:600;text-decoration:none} .tabs a.on{background:var(--brand);color:#fff}
-.jtip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap} .jtip.kr{background:#eef0fb;color:#3b4aa0} #jRez tbody tr{cursor:pointer} #jRez tbody tr.on td{background:var(--soft)} .jbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center} .jbar select{min-width:200px} #jT td.kt a{color:var(--brand);text-decoration:none;font-weight:600} #jT td.kt a:hover{text-decoration:underline} #jT td.kt small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.jtip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap} .jtip.kr{background:#eef0fb;color:#3b4aa0} .jtip.gr{background:#eaf6ee;color:#1f7a45} #jRez tbody tr{cursor:pointer} #jRez tbody tr.on td{background:var(--soft)} .jbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center} .jbar select{min-width:200px} #jT td.kt a{color:var(--brand);text-decoration:none;font-weight:600;white-space:nowrap} #jT td.kt a:hover{text-decoration:underline} #jT td.kt small{display:block;color:var(--muted);font-size:11px;font-weight:400}
 h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (max-width:640px){ h1.app{font-size:17px;white-space:normal} }
 .p-sk{background:rgba(199,138,18,.18);color:#8a5a00;white-space:nowrap} .at-ok{color:var(--ok);font-weight:600} .at-ko{color:var(--bad);font-weight:600} .atcmp{margin-top:6px;font-size:13px} .mu{color:var(--muted)} td.atc{white-space:nowrap}
+.kpis.k6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))} .kpis.k6 .big{font-size:26px}
 </style>
 </head>
 <body>
@@ -230,7 +231,7 @@ h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (ma
 
 <div id="app" class="wrap hide">
   <header class="top">
-    <div class="brandrow"><h1 class="app">Système de transition <span class="ver">Service Contrôle</span></h1><nav class="tabs"><a href="../">Epay</a><a href="../kredi/">Kredi</a><a href="./" class="on" aria-current="page">Jounen ajan</a></nav></div>
+    <div class="brandrow"><h1 class="app">Système de transition <span class="ver">Service Contrôle</span></h1><nav class="tabs"><a href="../">Epay</a><a href="../grandon/">Grandon</a><a href="../kredi/">Kredi</a><a href="./" class="on" aria-current="page">Jounen ajan</a></nav></div>
     <button class="ghost" id="btnOut">Dekonekte</button>
   </header>
 
@@ -241,28 +242,29 @@ h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (ma
         <input type="date" id="jDat" min="2020-01-01" max="2099-12-31" aria-label="Dat">
         <button class="ghost" id="jNext" title="Jou apre a">›</button>
         <select id="jAjan" aria-label="Ajan"><option value="">Tout ajan</option></select>
-        <div class="seg" id="jFan" role="group" aria-label="Tip kont"><button data-f="" class="on">Tout</button><button data-f="epay">Epay</button><button data-f="kredi">Kredi</button></div>
+        <div class="seg" id="jFan" role="group" aria-label="Tip kont"><button data-f="" class="on">Tout</button><button data-f="epay">Epay</button><button data-f="grandon">Grandon</button><button data-f="kredi">Kredi</button></div>
         <select id="jMon" aria-label="Montre"><option value="">Tout tranzaksyon</option><option value="sk">📒 San kanè sèlman</option><option value="atko">✗ Airtable pa korek sèlman</option><option value="ek">Ekar solde sèlman</option></select>
         <div class="ctrl" style="margin-left:auto"><button class="ghost" id="jRef">⟳ Rafrechi</button><button id="jPrint">🖨 Enprime</button></div>
       </div>
       <p class="sub" id="jTit" style="margin:10px 0 0"></p>
     </section>
-    <section class="kpis" style="margin-top:12px">
+    <section class="kpis k6" style="margin-top:12px">
       <div class="card kpi"><div class="lbl">Depo epay</div><div class="big" id="j_dep">–</div><div class="note" id="jn_dep"></div></div>
       <div class="card kpi"><div class="lbl">Retrè epay</div><div class="big" id="j_ret">–</div><div class="note" id="jn_ret"></div></div>
       <div class="card kpi"><div class="lbl">Frè</div><div class="big" id="j_fre">–</div><div class="note" id="jn_fre"></div></div>
+      <div class="card kpi"><div class="lbl">Depo Grandon</div><div class="big" id="j_gra">–</div><div class="note" id="jn_gra"></div></div>
       <div class="card kpi"><div class="lbl">Peman kredi</div><div class="big" id="j_kre">–</div><div class="note" id="jn_kre"></div></div>
       <div class="card kpi hero"><div class="lbl">Total kolekte</div><div class="big" id="j_tot">–</div><div class="note" id="jn_tot"></div></div>
     </section>
     <section class="card" id="jRezC">
       <h2>Pa ajan</h2><p class="cap">Klike sou yon ajan pou wè tranzaksyon li yo sèlman</p>
-      <div class="tbox" style="max-height:none;margin-top:0"><table id="jRez"><thead><tr><th style="text-align:left">Ajan</th><th>Tranzaksyon</th><th>Depo</th><th class="hn">Retrè</th><th class="hn">Frè</th><th>Peman kredi</th><th>Kolekte</th><th class="hn">Premye</th><th class="hn">Dènye</th><th>Ekar</th><th>San kanè</th><th>Airtable ✗</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <div class="tbox" style="max-height:none;margin-top:0"><table id="jRez"><thead><tr><th style="text-align:left">Ajan</th><th>Tranzaksyon</th><th>Depo</th><th class="hn">Retrè</th><th class="hn">Frè</th><th>Grandon</th><th>Peman kredi</th><th>Kolekte</th><th class="hn">Premye</th><th class="hn">Dènye</th><th>Ekar</th><th>San kanè</th><th>Airtable ✗</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
     </section>
     <section class="card" style="margin-top:12px">
       <div class="tools"><div><h2>Tranzaksyon yo</h2><p class="cap" id="jCap" style="margin-bottom:0"></p></div></div>
       <div class="tbox" style="max-height:720px"><table id="jT"><thead><tr><th>Lè</th><th style="text-align:left">Ajan</th><th style="text-align:left">Kont</th><th style="text-align:left" class="hn">Kliyan</th><th style="text-align:left">Tip</th><th>Montan</th><th class="hn">Avan<br>deklare</th><th>Apre<br>deklare</th><th>Apre<br>sistèm</th><th>Ekar</th><th title="Solde kont lan jodi a nan Airtable konpare ak Supabase">Airtable<br>(kont lan)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
     </section>
-    <p class="foot">Ajan = moun ki anrejistre tranzaksyon an. Kolekte = depo epay + frè + peman kredi + penalite. Pou epay, kolòn solde yo se solde kont lan; pou kredi, se sa kliyan an rete dwe (apre deklare = total pou remèt − vèsman ajan an deklare × vèsman pa jou). Ekar = apre deklare − apre sistèm. Airtable = solde kont lan JODI A nan Airtable (epay : Solde Definitif ; kredi : Restant) konpare ak solde Supabase kont lan jodi a : ✓ menm, ✗ diferan. 📒 San kanè = ajan an di kliyan an peye san kanè (« antre » = yon ajan konfime li antre nan kanè a apre). Klike sou yon nimewo kont pou louvri relve li. Se sèlman tranzaksyon konfime ki konte nan total yo; sa ki an atant parèt an italik.</p>
+    <p class="foot">Ajan = moun ki anrejistre tranzaksyon an. Kolekte = depo epay + depo Grandon + frè + peman kredi + penalite. Pou epay, kolòn solde yo se solde kont lan; pou kredi, se sa kliyan an rete dwe (apre deklare = total pou remèt − vèsman ajan an deklare × vèsman pa jou). Ekar = apre deklare − apre sistèm. Airtable = solde kont lan JODI A nan Airtable (epay : Solde Definitif ; Grandon : Solde Grandon Definitif nan baz Programme Grandon ; kredi : Restant) konpare ak solde Supabase kont lan jodi a : ✓ menm, ✗ diferan. 📒 San kanè = ajan an di kliyan an peye san kanè (« antre » = yon ajan konfime li antre nan kanè a apre). Klike sou yon nimewo kont pou louvri relve li. Se sèlman tranzaksyon konfime ki konte nan total yo; sa ki an atant parèt an italik.</p>
   </div>
 </div>
 
@@ -340,33 +342,35 @@ function jTip(t) {
   let s = TIPE[t.tip] || t.tip; if (t.detay_tip) s += ' (' + t.detay_tip + ')';
   if (t.virement_from) s += ' ← ' + t.virement_from; if (t.virement_to) s += ' → ' + t.virement_to; return s;
 }
-function jGwoup(t) { // depo, retre, fre, kredi, penalite, lot
+function jGwoup(t) { // depo, retre, gdepo, gretre, fre, kredi, penalite, lot
   if (t.fanmi === 'kredi') return t.tip === 'Penalite' ? 'penalite' : t.tip === 'Extourne' ? 'extourne' : 'kredi';
+  if (t.fanmi === 'grandon' && t.tip === 'D') return 'gdepo'; if (t.fanmi === 'grandon' && t.tip === 'R') return 'gretre';
   if (t.tip === 'D') return 'depo'; if (t.tip === 'R') return 'retre'; if (['FL', 'FA', 'S'].includes(t.tip)) return 'fre';
   return 'lot';
 }
 function jSiy(t) { // +1 lajan antre, -1 lajan soti
   const g = jGwoup(t);
-  if (g === 'retre' || g === 'extourne') return -1;
+  if (g === 'retre' || g === 'gretre' || g === 'extourne') return -1;
   if (g === 'lot' && t.av_s != null && t.ap_s != null) return t.ap_s >= t.av_s ? 1 : -1;
   return 1;
 }
-const jEkar = (t) => (t.fanmi === 'epay' || t.tip === 'Paiement') && t.ap_d != null && t.ap_s != null && Math.round(t.ap_d) !== Math.round(t.ap_s);
+const jEkar = (t) => (t.fanmi !== 'kredi' || t.tip === 'Paiement') && t.ap_d != null && t.ap_s != null && Math.round(t.ap_d) !== Math.round(t.ap_s);
 const jLe = (t) => (t.date_transaction || '').slice(11, 16);
 const jKod = (t) => String(t.kont || t.kont_sb || '').toUpperCase();
 const jAt = (t) => { if (!J || !J._at) return null; const m = J._at[t.fanmi] || {}; return atCmp(m[jKod(t)], t.solde_kont); };
 function jSonm(ts) {
-  const s = { depo: 0, retre: 0, fre: 0, kredi: 0, penalite: 0, n: 0, nd: 0, nr: 0, nf: 0, nk: 0, at: 0, ek: 0, sk: 0, atko: 0 };
+  const s = { depo: 0, retre: 0, gdepo: 0, gretre: 0, fre: 0, kredi: 0, penalite: 0, n: 0, nd: 0, nr: 0, ng: 0, ngr: 0, nf: 0, nk: 0, at: 0, ek: 0, sk: 0, atko: 0 };
   ts.forEach((t) => {
     if (jEkar(t)) s.ek++; if (t.sk) s.sk++; const c = jAt(t); if (c && c.ok === false) s.atko++;
     if (t.statut !== 'confirmed') { s.at++; return; }
     s.n++;
     const g = jGwoup(t);
     if (g === 'depo') { s.depo += t.montant; s.nd++; } else if (g === 'retre') { s.retre += t.montant; s.nr++; }
+    else if (g === 'gdepo') { s.gdepo += t.montant; s.ng++; } else if (g === 'gretre') { s.gretre += t.montant; s.ngr++; }
     else if (g === 'fre') { s.fre += t.montant; s.nf++; } else if (g === 'kredi') { s.kredi += t.montant; s.nk++; }
     else if (g === 'extourne') { s.kredi -= t.montant; } else if (g === 'penalite') { s.penalite += t.montant; s.nk++; }
   });
-  s.kol = s.depo + s.fre + s.kredi + s.penalite;
+  s.kol = s.depo + s.gdepo + s.fre + s.kredi + s.penalite; s.sot = s.retre + s.gretre; s.net = s.kol - s.sot;
   return s;
 }
 function jFiltre(sanAjan) {
@@ -389,10 +393,11 @@ async function jLoad(dat, premye) {
   J = data; jRender(); jAtLoad();
 }
 async function jAtLoad() { // solde Airtable tout kont jou a (yon sèl demann)
-  const j = J, ep = [...new Set(j.tx.filter((t) => t.fanmi === 'epay').map(jKod).filter(Boolean))], kr = [...new Set(j.tx.filter((t) => t.fanmi === 'kredi').map(jKod).filter(Boolean))];
-  if (!ep.length && !kr.length) return;
+  const j = J, kod = (f) => [...new Set(j.tx.filter((t) => t.fanmi === f).map(jKod).filter(Boolean))];
+  const ep = kod('epay'), gr = kod('grandon'), kr = kod('kredi');
+  if (!ep.length && !gr.length && !kr.length) return;
   j._atEta = 'chajman'; jAtCap();
-  try { const d = await soldeAirtable(ep, kr); j._at = { epay: d.epay || {}, kredi: d.kredi || {} }; j._atEta = 'ok'; }
+  try { const d = await soldeAirtable({ epay: ep, grandon: gr, kredi: kr }); j._at = { epay: d.epay, grandon: d.grandon, kredi: d.kredi }; j._atEta = 'ok'; }
   catch (e) { j._atEta = 'Airtable : ' + errTx(e); }
   if (J === j) jRender();
 }
@@ -416,26 +421,27 @@ function jRender() {
   const JS_ = ['Dimanch', 'Lendi', 'Madi', 'Mèkredi', 'Jedi', 'Vandredi', 'Samdi'], MW = ['janvye', 'fevriye', 'mas', 'avril', 'me', 'jen', 'jiyè', 'out', 'septanm', 'oktòb', 'novanm', 'desanm'];
   const dd = new Date(J.dat + 'T12:00:00Z');
   const a = $('jAjan').value, tx = jFiltre(), s = jSonm(tx);
-  $('jTit').innerHTML = `<b>${JS_[dd.getUTCDay()]} ${dd.getUTCDate()} ${MW[dd.getUTCMonth()]} ${dd.getUTCFullYear()}</b> · ${a ? esc(a) : 'Tout ajan'}${jFan ? ' · ' + (jFan === 'epay' ? 'Epay sèlman' : 'Kredi sèlman') : ''}`;
+  $('jTit').innerHTML = `<b>${JS_[dd.getUTCDay()]} ${dd.getUTCDate()} ${MW[dd.getUTCMonth()]} ${dd.getUTCFullYear()}</b> · ${a ? esc(a) : 'Tout ajan'}${jFan ? ' · ' + { epay: 'Epay sèlman', grandon: 'Grandon sèlman', kredi: 'Kredi sèlman' }[jFan] : ''}`;
   $('j_dep').textContent = fN(s.depo); $('jn_dep').textContent = `${s.nd} tranzaksyon`;
   $('j_ret').textContent = fN(s.retre); $('jn_ret').textContent = `${s.nr} tranzaksyon`;
+  $('j_gra').textContent = fN(s.gdepo); $('jn_gra').textContent = `${s.ng} tranzaksyon${s.gretre ? ' · retrè ' + fN(s.gretre) : ''}`;
   $('j_fre').textContent = fN(s.fre); $('jn_fre').textContent = `${s.nf} tranzaksyon`;
   $('j_kre').textContent = fN(s.kredi + s.penalite); $('jn_kre').textContent = `${s.nk} tranzaksyon${s.penalite ? ' · penalite ' + fN(s.penalite) : ''}`;
-  $('j_tot').textContent = fN(s.kol) + ' G'; $('jn_tot').textContent = `Nèt kès ${fN(s.kol - s.retre)} G (− retrè)`;
+  $('j_tot').textContent = fN(s.kol) + ' G'; $('jn_tot').textContent = `Nèt kès ${fN(s.net)} G (− retrè)`;
   // rezime pa ajan
   const tous = jFiltre(true), g = new Map();
   tous.forEach((t) => { if (!g.has(t.ajan)) g.set(t.ajan, []); g.get(t.ajan).push(t); });
   const lin = [...g.entries()].map(([n, ts]) => ({ n, ts, s: jSonm(ts) })).sort((x, y) => y.s.kol - x.s.kol || x.n.localeCompare(y.n));
   const T = jSonm(tous);
   const premye = (ts) => ts.map(jLe).filter(Boolean).sort()[0] || '', denye = (ts) => ts.map(jLe).filter(Boolean).sort().pop() || '';
-  $('jRez').querySelector('tbody').innerHTML = lin.length ? lin.map((x) => `<tr data-a="${esc(x.n)}" class="${x.n === a ? 'on' : ''}"><td style="text-align:left"><b>${esc(x.n)}</b></td><td>${x.ts.length}${x.s.at ? ` <small class="mu">(${x.s.at} an atant)</small>` : ''}</td><td>${fN(x.s.depo)}</td><td class="hn">${fN(x.s.retre)}</td><td class="hn">${fN(x.s.fre)}</td><td>${fN(x.s.kredi + x.s.penalite)}</td><td><b>${fN(x.s.kol)}</b></td><td class="hn">${premye(x.ts)}</td><td class="hn">${denye(x.ts)}</td><td class="${x.s.ek ? 'neg' : ''}">${x.s.ek || ''}</td><td style="color:#8a5a00">${x.s.sk || ''}</td><td class="${x.s.atko ? 'neg' : ''}">${x.s.atko || ''}</td></tr>`).join('') : '<tr><td colspan="12" style="text-align:center;color:var(--muted)">Okenn tranzaksyon jou sa a</td></tr>';
-  $('jRez').querySelector('tfoot').innerHTML = lin.length > 1 ? `<tr><td style="text-align:left">Total</td><td>${tous.length}</td><td>${fN(T.depo)}</td><td class="hn">${fN(T.retre)}</td><td class="hn">${fN(T.fre)}</td><td>${fN(T.kredi + T.penalite)}</td><td>${fN(T.kol)}</td><td class="hn"></td><td class="hn"></td><td>${T.ek || ''}</td><td>${T.sk || ''}</td><td>${T.atko || ''}</td></tr>` : '';
+  $('jRez').querySelector('tbody').innerHTML = lin.length ? lin.map((x) => `<tr data-a="${esc(x.n)}" class="${x.n === a ? 'on' : ''}"><td style="text-align:left"><b>${esc(x.n)}</b></td><td>${x.ts.length}${x.s.at ? ` <small class="mu">(${x.s.at} an atant)</small>` : ''}</td><td>${fN(x.s.depo)}</td><td class="hn">${fN(x.s.retre)}</td><td class="hn">${fN(x.s.fre)}</td><td>${fN(x.s.gdepo)}</td><td>${fN(x.s.kredi + x.s.penalite)}</td><td><b>${fN(x.s.kol)}</b></td><td class="hn">${premye(x.ts)}</td><td class="hn">${denye(x.ts)}</td><td class="${x.s.ek ? 'neg' : ''}">${x.s.ek || ''}</td><td style="color:#8a5a00">${x.s.sk || ''}</td><td class="${x.s.atko ? 'neg' : ''}">${x.s.atko || ''}</td></tr>`).join('') : '<tr><td colspan="13" style="text-align:center;color:var(--muted)">Okenn tranzaksyon jou sa a</td></tr>';
+  $('jRez').querySelector('tfoot').innerHTML = lin.length > 1 ? `<tr><td style="text-align:left">Total</td><td>${tous.length}</td><td>${fN(T.depo)}</td><td class="hn">${fN(T.retre)}</td><td class="hn">${fN(T.fre)}</td><td>${fN(T.gdepo)}</td><td>${fN(T.kredi + T.penalite)}</td><td>${fN(T.kol)}</td><td class="hn"></td><td class="hn"></td><td>${T.ek || ''}</td><td>${T.sk || ''}</td><td>${T.atko || ''}</td></tr>` : '';
   // lis tranzaksyon
   $('jCap').innerHTML = `${tx.length} tranzaksyon${s.at ? ` · ${s.at} an atant` : ''}${s.ek ? ` · <b class="neg">${s.ek} ekar ant solde deklare ak solde sistèm</b>` : ''}${s.sk ? ` · <b style="color:#8a5a00">${s.sk} san kanè</b>` : ''}${s.atko ? ` · <b class="neg">${s.atko} kont pa korek ak Airtable</b>` : ''}`; jAtCap();
   $('jT').querySelector('tbody').innerHTML = tx.length ? tx.map((t) => {
     const ek = jEkar(t), at = t.statut !== 'confirmed', sg = jSiy(t);
-    const lyen = (t.fanmi === 'kredi' ? '../kredi/' : '../') + '?kont=' + encodeURIComponent(t.kont_sb || t.kont || '');
-    return `<tr class="${at ? 'at' : ''}${ek ? ' ek' : ''}"><td>${jLe(t)}</td><td style="text-align:left">${esc(t.ajan)}</td><td class="kt" style="text-align:left"><a href="${lyen}" title="Wè relve kont lan">${esc(t.kont || t.kont_sb || '')}</a>${t.kont_sb && t.kont_sb !== t.kont ? `<small>${esc(t.kont_sb)}</small>` : ''}</td><td class="hn" style="text-align:left">${esc(t.kliyan)}</td><td style="text-align:left"><span class="jtip${t.fanmi === 'kredi' ? ' kr' : ''}">${t.fanmi === 'kredi' ? 'Kredi' : 'Epay'}</span> ${esc(jTip(t))}${skPill(t)}${at ? ` <span class="pill p-atant">${t.statut === 'rejected' ? 'Rejte' : 'An atant'}</span>` : ''}</td><td class="${sg < 0 ? 'neg' : ''}">${sg < 0 ? '−' : ''}${fN(t.montant)}</td><td class="hn">${fS(t.av_d)}</td><td class="sd">${fS(t.ap_d)}</td><td><b>${fS(t.ap_s)}</b></td><td class="${ek ? 'neg' : ''}">${ek ? fN(t.ap_d - t.ap_s) : ''}</td>${jAtTd(t)}</tr>`;
+    const lyen = ({ kredi: '../kredi/', grandon: '../grandon/' }[t.fanmi] || '../') + '?kont=' + encodeURIComponent(t.kont_sb || t.kont || '');
+    return `<tr class="${at ? 'at' : ''}${ek ? ' ek' : ''}"><td>${jLe(t)}</td><td style="text-align:left">${esc(t.ajan)}</td><td class="kt" style="text-align:left"><a href="${lyen}" title="Wè relve kont lan">${esc(t.kont || t.kont_sb || '')}</a>${t.kont_sb && t.kont_sb !== t.kont ? `<small>${esc(t.kont_sb)}</small>` : ''}</td><td class="hn" style="text-align:left">${esc(t.kliyan)}</td><td style="text-align:left"><span class="jtip${t.fanmi === 'kredi' ? ' kr' : t.fanmi === 'grandon' ? ' gr' : ''}">${{ kredi: 'Kredi', grandon: 'Grandon' }[t.fanmi] || 'Epay'}</span> ${esc(jTip(t))}${skPill(t)}${at ? ` <span class="pill p-atant">${t.statut === 'rejected' ? 'Rejte' : 'An atant'}</span>` : ''}</td><td class="${sg < 0 ? 'neg' : ''}">${sg < 0 ? '−' : ''}${fN(t.montant)}</td><td class="hn">${fS(t.av_d)}</td><td class="sd">${fS(t.ap_d)}</td><td><b>${fS(t.ap_s)}</b></td><td class="${ek ? 'neg' : ''}">${ek ? fN(t.ap_d - t.ap_s) : ''}</td>${jAtTd(t)}</tr>`;
   }).join('') : '<tr><td colspan="11" style="text-align:center;color:var(--muted)">Okenn tranzaksyon</td></tr>';
   $('jT').querySelector('tfoot').innerHTML = tx.length ? `<tr><td colspan="5" style="text-align:left">Total kolekte (konfime)</td><td>${fN(s.kol)}</td><td class="hn"></td><td></td><td></td><td></td><td></td></tr>` : '';
   jUrl();
@@ -449,7 +455,7 @@ document.querySelectorAll('#jFan button').forEach((b) => b.onclick = () => { jFa
 $('jRez').addEventListener('click', (e) => { const r = e.target.closest('tbody tr[data-a]'); if (!r) return; $('jAjan').value = $('jAjan').value === r.dataset.a ? '' : r.dataset.a; jRender(); });
 function jKòmanse() {
   const p = new URLSearchParams(location.search);
-  const f = p.get('tip') || ''; if (['epay', 'kredi'].includes(f)) { jFan = f; document.querySelectorAll('#jFan button').forEach((x) => x.classList.toggle('on', x.dataset.f === f)); }
+  const f = p.get('tip') || ''; if (['epay', 'grandon', 'kredi'].includes(f)) { jFan = f; document.querySelectorAll('#jFan button').forEach((x) => x.classList.toggle('on', x.dataset.f === f)); }
   const a = p.get('ajan'); if (a) $('jAjan').innerHTML = `<option value="">Tout ajan</option><option selected>${esc(a)}</option>`;
   const mo = p.get('montre'); if (['sk', 'atko', 'ek'].includes(mo)) $('jMon').value = mo;
   const d = p.get('dat');
@@ -461,15 +467,15 @@ function jPrint() {
   const g = new Map(); tx.forEach((t) => { if (!g.has(t.ajan)) g.set(t.ajan, []); g.get(t.ajan).push(t); });
   const blk = [...g.entries()].map(([n, ts]) => { const x = jSonm(ts);
     return `<div class="blk"><h2>${esc(n)} — ${ts.length} tranzaksyon</h2><table><thead><tr><th class="n" style="width:22px">#</th><th style="width:38px">Lè</th><th style="width:96px">Kont</th><th>Kliyan</th><th style="width:96px">Tip</th><th class="n" style="width:62px">Montan</th><th class="n" style="width:62px">Avan dekl.</th><th class="n" style="width:62px">Apre dekl.</th><th class="n" style="width:62px">Apre sistèm</th><th class="n" style="width:52px">Ekar</th></tr></thead><tbody>` +
-      ts.map((t, i) => `<tr class="${t.statut !== 'confirmed' ? 'at' : ''}"><td class="n">${i + 1}</td><td>${jLe(t)}</td><td>${esc(t.kont || t.kont_sb || '')}</td><td>${esc(t.kliyan)}</td><td>${t.fanmi === 'kredi' ? 'Kredi · ' : ''}${esc(jTip(t))}${t.sk ? ' (san kanè)' : ''}${(jAt(t) || {}).ok === false ? ' [Airtable ✗]' : ''}${t.statut !== 'confirmed' ? ' *' : ''}</td><td class="n">${jSiy(t) < 0 ? '−' : ''}${fN(t.montant)}</td><td class="n">${fS(t.av_d)}</td><td class="n">${fS(t.ap_d)}</td><td class="n">${fS(t.ap_s)}</td><td class="n">${jEkar(t) ? '<b>' + fN(t.ap_d - t.ap_s) + '</b>' : ''}</td></tr>`).join('') +
-      `<tr class="st"><td colspan="5">Depo ${fN(x.depo)} · Retrè ${fN(x.retre)} · Frè ${fN(x.fre)} · Kredi ${fN(x.kredi + x.penalite)} — Kolekte</td><td class="n">${fN(x.kol)}</td><td colspan="4">Nèt kès ${fN(x.kol - x.retre)}${x.ek ? ' · ' + x.ek + ' ekar' : ''}</td></tr></tbody></table></div>`; }).join('');
+      ts.map((t, i) => `<tr class="${t.statut !== 'confirmed' ? 'at' : ''}"><td class="n">${i + 1}</td><td>${jLe(t)}</td><td>${esc(t.kont || t.kont_sb || '')}</td><td>${esc(t.kliyan)}</td><td>${{ kredi: 'Kredi · ', grandon: 'Grandon · ' }[t.fanmi] || ''}${esc(jTip(t))}${t.sk ? ' (san kanè)' : ''}${(jAt(t) || {}).ok === false ? ' [Airtable ✗]' : ''}${t.statut !== 'confirmed' ? ' *' : ''}</td><td class="n">${jSiy(t) < 0 ? '−' : ''}${fN(t.montant)}</td><td class="n">${fS(t.av_d)}</td><td class="n">${fS(t.ap_d)}</td><td class="n">${fS(t.ap_s)}</td><td class="n">${jEkar(t) ? '<b>' + fN(t.ap_d - t.ap_s) + '</b>' : ''}</td></tr>`).join('') +
+      `<tr class="st"><td colspan="5">Depo ${fN(x.depo)} · Retrè ${fN(x.retre)} · Grandon ${fN(x.gdepo)}${x.gretre ? ' (retrè ' + fN(x.gretre) + ')' : ''} · Frè ${fN(x.fre)} · Kredi ${fN(x.kredi + x.penalite)} — Kolekte</td><td class="n">${fN(x.kol)}</td><td colspan="4">Nèt kès ${fN(x.net)}${x.ek ? ' · ' + x.ek + ' ekar' : ''}</td></tr></tbody></table></div>`; }).join('');
   $('printArea').innerHTML = `<div class="pr">
-    <div class="ph"><div><h1>Bwat Sekrem · Service Contrôle — Tranzaksyon jounen ajan</h1><div style="font-size:12px;margin-top:2px">${fD(J.dat)} ${J.dat.slice(0, 4)} · ${a ? 'Ajan : ' + esc(a) : 'Tout ajan'}${jFan ? ' · ' + (jFan === 'epay' ? 'Epay' : 'Kredi') : ''}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
-    <table style="margin-bottom:10px"><thead><tr><th class="n">Tranzaksyon</th><th class="n">Depo</th><th class="n">Retrè</th><th class="n">Frè</th><th class="n">Peman kredi</th><th class="n">Kolekte</th><th class="n">Nèt kès</th></tr></thead>
-      <tbody><tr><td class="n">${tx.length}</td><td class="n">${fN(s.depo)}</td><td class="n">${fN(s.retre)}</td><td class="n">${fN(s.fre)}</td><td class="n">${fN(s.kredi + s.penalite)}</td><td class="n"><b>${fN(s.kol)}</b></td><td class="n">${fN(s.kol - s.retre)}</td></tr></tbody></table>
+    <div class="ph"><div><h1>Bwat Sekrem · Service Contrôle — Tranzaksyon jounen ajan</h1><div style="font-size:12px;margin-top:2px">${fD(J.dat)} ${J.dat.slice(0, 4)} · ${a ? 'Ajan : ' + esc(a) : 'Tout ajan'}${jFan ? ' · ' + { epay: 'Epay', grandon: 'Grandon', kredi: 'Kredi' }[jFan] : ''}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
+    <table style="margin-bottom:10px"><thead><tr><th class="n">Tranzaksyon</th><th class="n">Depo</th><th class="n">Retrè</th><th class="n">Grandon</th><th class="n">Frè</th><th class="n">Peman kredi</th><th class="n">Kolekte</th><th class="n">Nèt kès</th></tr></thead>
+      <tbody><tr><td class="n">${tx.length}</td><td class="n">${fN(s.depo)}</td><td class="n">${fN(s.retre)}</td><td class="n">${fN(s.gdepo)}${s.gretre ? ' (−' + fN(s.gretre) + ')' : ''}</td><td class="n">${fN(s.fre)}</td><td class="n">${fN(s.kredi + s.penalite)}</td><td class="n"><b>${fN(s.kol)}</b></td><td class="n">${fN(s.net)}</td></tr></tbody></table>
     ${blk || '<p>Okenn tranzaksyon.</p>'}
     ${s.at ? `<p class="nb">* ${s.at} tranzaksyon an atant validasyon : yo nan lis la men yo pa konte nan total yo.</p>` : ''}
-    <p class="nb">Kolekte = depo + frè + peman kredi + penalite. Nèt kès = kolekte − retrè. Ekar = solde apre deklare − solde apre sistèm.</p>
+    <p class="nb">Kolekte = depo epay + depo Grandon + frè + peman kredi + penalite. Nèt kès = kolekte − retrè (epay + Grandon). Ekar = solde apre deklare − solde apre sistèm.</p>
     <div class="sig"><div>Ajan</div><div>Kesye</div><div>Manadjè</div></div></div>`;
   document.title = `Jounen ${J.dat}${a ? ' ' + a : ''}`;
   window.print(); setTimeout(() => { document.title = 'Jounen ajan · Système de transition – Service Contrôle'; }, 500);
@@ -477,10 +483,10 @@ function jPrint() {
 $('jPrint').onclick = jPrint;
 /* ---------- San kanè + konparezon Airtable ---------- */
 const skPill = (t) => t.sk ? ` <span class="pill p-sk" title="${t.sk_konfime ? 'Ajan an konfime tranzaksyon an antre nan kanè a le ' + fD(t.sk_konfime) : 'Poko antre nan kanè a : kont lan bloke'}">📒 San kanè${t.sk_konfime ? ' · antre' : ''}</span>` : '';
-async function soldeAirtable(epay, kredi) { // fonksyon Supabase « solde-airtable » (li sèlman)
-  const { data, error } = await sb.functions.invoke('solde-airtable', { body: { epay, kredi } });
+async function soldeAirtable(body) { // fonksyon Supabase « solde-airtable » (li sèlman) : { epay, grandon, kredi }
+  const { data, error } = await sb.functions.invoke('solde-airtable', { body });
   if (error) { let m = error.message; try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (e) {} throw new Error(m); }
-  return data || { epay: {}, kredi: {} };
+  return Object.assign({ epay: {}, grandon: {}, kredi: {} }, data || {});
 }
 function atCmp(at, sbv) { // at = solde Airtable (undefined = kont lan pa nan Airtable)
   if (at === undefined) return { ok: null, html: '<span class="mu">pa jwenn kont lan nan Airtable</span>' };

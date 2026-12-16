@@ -1,0 +1,1 @@
+-- Migrasyon "releve_separe_grandon" (16 des 2026) : dashboard_kont_chache(p_q text, p_kat text default null) ; dashboard_jounen_ajan bay fanmi 'grandon' pou kont kategori Grandon.

@@ -229,16 +229,16 @@ h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (ma
 
 <div id="app" class="wrap hide">
   <header class="top">
-    <div class="brandrow"><h1 class="app">Système de transition <span class="ver">Service Contrôle</span></h1><nav class="tabs"><a href="./" class="on" aria-current="page">Epay</a><a href="./kredi/">Kredi</a><a href="./jounen/">Jounen ajan</a></nav></div>
+    <div class="brandrow"><h1 class="app">Système de transition <span class="ver">Service Contrôle</span></h1><nav class="tabs"><a href="./" class="on" aria-current="page">Epay</a><a href="./grandon/">Grandon</a><a href="./kredi/">Kredi</a><a href="./jounen/">Jounen ajan</a></nav></div>
     <button class="ghost" id="btnOut">Dekonekte</button>
   </header>
 
   <div id="pg-relve">
     <section class="card rsearch">
-      <label for="rQ" class="cap" style="display:block;margin:0 0 6px">Chache yon kont pa nimewo (A-BSG-NC0032, NC0032, CN-VFMJV-YNL) oswa pa non kliyan an</label>
-      <div class="rbox"><input type="search" id="rQ" placeholder="Nimewo kont oswa non kliyan…" autocomplete="off"><div class="rres hide" id="rRes" role="listbox"></div></div>
+      <label for="rQ" class="cap" style="display:block;margin:0 0 6px">Chache yon kont epay pa nimewo (A-BSI-MV16529, MV16529, MV-YLBY3-O2E) oswa pa non kliyan an</label>
+      <div class="rbox"><input type="search" id="rQ" placeholder="Nimewo kont epay oswa non kliyan…" autocomplete="off"><div class="rres hide" id="rRes" role="listbox"></div></div>
     </section>
-    <div id="rVid" class="lempty card" style="margin-top:12px">Chache yon kont pou wè relve tranzaksyon li yo.</div>
+    <div id="rVid" class="lempty card" style="margin-top:12px">Chache yon kont epay pou wè relve tranzaksyon li yo. Kont Grandon yo nan onglè Grandon an.</div>
     <div id="rKont" class="hide">
       <section class="card rhead">
         <div class="rid"><div class="lbl" id="rKat"></div><h2 id="rNom" style="font-size:22px"></h2>
@@ -330,6 +330,7 @@ const sSum = (ts, f) => { const v = ts.filter((t) => t[f] != null); return v.len
 const ekar = (t) => t.sap_d != null && t.sap_s != null && Math.round(t.sap_d) !== Math.round(t.sap_s);
 let moun = '';
 /* ---------- paj Relve kont ---------- */
+const PAJ_KAT = 'epay'; // 'epay' = kont epay (pa Grandon) · 'grandon' = kont Grandon
 let R = null, rId = null, rPer = 'tout', rT = null, rSel = -1, rLis = [];
 const TIPN = { D: 'Depo', R: 'Retrè', FL: 'Frè livrè', FA: 'Frè oto', S: 'Frè sèvis', V: 'Virman', SI: 'Solde inisyal' };
 function rTip(t) { if (t.si) return 'Solde inisyal'; let s = TIPN[t.tip] || t.tip; if (t.tip === 'FL' && t.type_frais_livret) s += ' (' + t.type_frais_livret + ')'; if (t.virement_from) s += ' ← ' + t.virement_from; if (t.virement_to) s += ' → ' + t.virement_to; return s; }
@@ -349,7 +350,7 @@ document.addEventListener('click', (e) => { if (!e.target.closest('.rbox')) $('r
 async function rChache(oto) {
   const q = $('rQ').value.trim().replace(/\s+/g, ' ');
   if (q.length < 2) { $('rRes').classList.add('hide'); return; }
-  const { data, error } = await sb.rpc('dashboard_kont_chache', { p_q: q });
+  const { data, error } = await sb.rpc('dashboard_kont_chache', { p_q: q, p_kat: PAJ_KAT });
   if (error) { $('rRes').innerHTML = `<div class="lempty">Erè : ${esc(errTx(error))}</div>`; $('rRes').classList.remove('hide'); return; }
   rLis = data || []; rSel = -1;
   if (oto && rLis.length === 1) { rOuvri(rLis[0].id); return; }
@@ -359,7 +360,7 @@ async function rChache(oto) {
 $('rRes').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) rOuvri(rLis[+b.dataset.i].id); });
 async function rOuvriNo(no) { // ?kont=A-BSG-NC0032 nan lyen an
   $('rQ').value = no;
-  const { data } = await sb.rpc('dashboard_kont_chache', { p_q: no });
+  const { data } = await sb.rpc('dashboard_kont_chache', { p_q: no });  // tout kategori : si se pa bon onglè a, rRender voye l sou bon an
   const k = (data || []).find((x) => x.no_compte === no || x.no_compte_ancien === no) || (data || [])[0];
   if (k) rOuvri(k.id);
 }
@@ -390,6 +391,7 @@ function rKalk() {
 }
 function rRender() {
   const k = R.kont; if (!k) return;
+  if ((k.kategori === 'Grandon') !== (PAJ_KAT === 'grandon')) { location.replace((PAJ_KAT === 'grandon' ? '../' : 'grandon/') + '?kont=' + encodeURIComponent(k.no_compte_ancien || k.no_compte)); return; }
   $('rVid').classList.add('hide'); $('rKont').classList.remove('hide');
   $('rKat').textContent = [k.kategori, k.type].filter(Boolean).join(' · ');
   $('rNom').textContent = k.kliyan || '—';
@@ -413,8 +415,8 @@ async function rAtLoad() {
   if (R._atKod === kod) return; R._atKod = kod;
   $('rAt').innerHTML = '<span class="mu">Airtable : chajman…</span>';
   try {
-    const d = await soldeAirtable([kod], []); if (!R || R._atKod !== kod) return;
-    const v = d.epay[kod]; R._at = v; R._atC = atCmp(v, k.solde);
+    const d = await soldeAirtable({ [PAJ_KAT]: [kod] }); if (!R || R._atKod !== kod) return;
+    const v = d[PAJ_KAT][kod]; R._at = v; R._atC = atCmp(v, k.solde);
     $('rAt').innerHTML = `Airtable : <b>${v == null ? '–' : fN(v) + ' G'}</b> · ${R._atC.html}`;
   } catch (e) { $('rAt').innerHTML = `<span class="mu">Airtable : ${esc(errTx(e))}</span> <button type="button" class="ghost" id="rAtRe" style="padding:2px 8px">Reseye</button>`; $('rAtRe').onclick = () => { R._atKod = null; rAtLoad(); }; }
 }
@@ -450,10 +452,10 @@ $('rRef').onclick = async () => {
 };
 /* ---------- San kanè + konparezon Airtable ---------- */
 const skPill = (t) => t.sk ? ` <span class="pill p-sk" title="${t.sk_konfime ? 'Ajan an konfime tranzaksyon an antre nan kanè a le ' + fD(t.sk_konfime) : 'Poko antre nan kanè a : kont lan bloke'}">📒 San kanè${t.sk_konfime ? ' · antre' : ''}</span>` : '';
-async function soldeAirtable(epay, kredi) { // fonksyon Supabase « solde-airtable » (li sèlman)
-  const { data, error } = await sb.functions.invoke('solde-airtable', { body: { epay, kredi } });
+async function soldeAirtable(body) { // fonksyon Supabase « solde-airtable » (li sèlman) : { epay, grandon, kredi }
+  const { data, error } = await sb.functions.invoke('solde-airtable', { body });
   if (error) { let m = error.message; try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (e) {} throw new Error(m); }
-  return data || { epay: {}, kredi: {} };
+  return Object.assign({ epay: {}, grandon: {}, kredi: {} }, data || {});
 }
 function atCmp(at, sbv) { // at = solde Airtable (undefined = kont lan pa nan Airtable)
   if (at === undefined) return { ok: null, html: '<span class="mu">pa jwenn kont lan nan Airtable</span>' };

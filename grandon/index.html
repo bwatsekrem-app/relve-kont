@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relve Grandon · Système de transition – Service Contrôle</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{
+  --bg:#f4f6f6; --panel:#fff; --line:#e2e8e8; --fg:#132326; --muted:#5f7275;
+  --brand:#0f5d63; --brand2:#14868e; --soft:#e3f1f1; --warn:#c78a12; --bad:#c2412d; --grey:#9aa9ab;
+  --rad:12px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0d1617; --panel:#142123; --line:#22393c; --fg:#e4eeee; --muted:#93a8aa;
+  --brand:#3fb7bf; --brand2:#6fd0d6; --soft:#183235; --warn:#e3a93a; --bad:#ef6a55; --grey:#5f7477; } }
+:root[data-theme="dark"]{
+  --bg:#0d1617; --panel:#142123; --line:#22393c; --fg:#e4eeee; --muted:#93a8aa;
+  --brand:#3fb7bf; --brand2:#6fd0d6; --soft:#183235; --warn:#e3a93a; --bad:#ef6a55; --grey:#5f7477; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:24px;margin:0;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,button{font:inherit;color:inherit}
+select,input[type=search],input[type=email],input[type=password]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
+.kpi .lbl{font-size:13px;color:var(--muted)}
+.kpi .big{font-size:32px;font-weight:650;font-variant-numeric:tabular-nums;margin:4px 0 2px;letter-spacing:-.02em}
+.kpi .note{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpi.hero{background:var(--brand);border-color:var(--brand);color:#fff}
+.kpi.hero .lbl,.kpi.hero .note{color:rgba(255,255,255,.82)}
+.meter{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:var(--brand2);border-radius:4px;transition:width .6s ease}
+.kpis.k6{grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
+.kpis.k6 .kpi{padding:14px}
+.kpis.k6 .kpi .big{font-size:21px;white-space:nowrap}
+.kpi-sol{border-color:var(--brand2);border-width:2px}
+.kpi.hero .meter{background:rgba(255,255,255,.25)} .kpi.hero .meter i{background:#fff}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:12px}
+h2{font-size:16px;margin:0;font-weight:620}
+.cap{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.srow{display:grid;grid-template-columns:130px 1fr 44px;gap:10px;align-items:center;margin:9px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.srow .bar{height:14px;border-radius:4px;min-width:3px}
+.srow b{text-align:right}
+.chart{position:relative;min-height:240px}
+.tip{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:6px 9px;font-size:12px;pointer-events:none;white-space:nowrap;display:none}
+.tip .d{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+/* lis kliyan / kont (dewoulan) */
+.lst{--cols:minmax(0,2.3fr) minmax(0,1.6fr) 96px 110px 96px;--ind:34px;max-height:560px;overflow:auto;margin-top:8px;font-variant-numeric:tabular-nums}
+.lr{display:grid;grid-template-columns:var(--cols);align-items:center;column-gap:12px;padding:0 10px}
+.lr>div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr>.r{text-align:right}
+.lh{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);height:36px;font-size:12px;color:var(--muted);font-weight:600}
+.lh [data-k]{cursor:pointer;user-select:none}
+.lh [aria-sort=ascending]::after{content:" ↑"} .lh [aria-sort=descending]::after{content:" ↓"}
+.kg{border-bottom:1px solid var(--line)}
+.kl{min-height:48px;cursor:pointer;font-size:14px;transition:background .15s}
+.kl:hover{background:var(--soft)}
+.kg.open>.kl{background:var(--soft)}
+.kl .nm{display:flex;align-items:center;gap:8px;font-weight:620}
+.kl .nm span.t{overflow:hidden;text-overflow:ellipsis}
+.chev{flex:0 0 22px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);background:var(--panel);transition:transform .2s ease,background .15s}
+.kg.open .chev{transform:rotate(90deg);color:var(--brand);border-color:var(--brand2)}
+.nk{flex:0 0 auto;font-weight:500;color:var(--muted);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.kl .p-aktif{background:var(--brand);color:#fff}
+.kd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.kg.open>.kd{grid-template-rows:1fr}
+.kd>.in{overflow:hidden}
+.box{position:relative;margin:2px 0 10px;padding:4px 0}
+.box::before{content:"";position:absolute;inset:0 0 0 var(--ind);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--brand2);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.ko{position:relative;min-height:38px;font-size:13px}
+.ko+.ko::before{content:"";position:absolute;top:0;left:calc(var(--ind) + 14px);right:12px;border-top:1px dashed var(--line)}
+.ko .ac{padding-left:calc(var(--ind) + 4px);display:flex;align-items:center;gap:8px;color:var(--fg)}
+.ko .ac::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brand2);flex:0 0 6px}
+.ko .mu{color:var(--muted)}
+#kDet{--cols:minmax(0,1.8fr) minmax(0,1.4fr) 48px 84px 92px 92px 92px 92px}
+#kDet .lh{height:44px;line-height:1.2}
+.ko.ekar{background:rgba(194,65,45,.07)}
+.ko.ekar .sd{color:var(--bad);font-weight:700}
+.ekb{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--bad);background:rgba(194,65,45,.12);border-radius:999px;padding:1px 8px}
+.rbox{position:relative}
+.rbox input{width:100%;font-size:17px;padding:11px 14px}
+.rres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.15);max-height:340px;overflow:auto}
+.rres button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:transparent;color:var(--fg);border-radius:0;padding:9px 14px;font-weight:400;border-bottom:1px solid var(--line)}
+.rres button:hover,.rres button.sel{background:var(--soft)}
+.rres b{font-weight:650} .rres small{color:var(--muted);grid-column:1} .rres .s{grid-row:1/3;grid-column:2;align-self:center;font-variant-numeric:tabular-nums;font-weight:600}
+.rhead{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-top:12px}
+.rhead .lbl{font-size:13px;color:var(--muted)} .rhead h2{margin:2px 0 6px}
+.rmeta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)} .rmeta b{color:var(--fg);font-weight:600}
+.rsol{text-align:right} .rsol .big{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums}
+#rT td{white-space:nowrap} #rT tr.at td{color:var(--muted);font-style:italic} #rT tr.ek{background:rgba(194,65,45,.07)} #rT tr.ek td.sd{color:var(--bad);font-weight:700}
+#rT tr.si td{background:var(--soft);font-weight:600}
+.lnk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} .lnk:hover{color:var(--brand)}
+.ktot{cursor:default;border-top:2px solid var(--line);background:var(--panel)!important;font-weight:700}
+.lempty{padding:24px;text-align:center;color:var(--muted)}
+@media (max-width:640px){ #kDet{--cols:minmax(0,1fr) 70px 74px 74px 64px} .lst{--cols:minmax(0,1fr) 78px 74px;--ind:14px} .lst .hn,.lst .dt,.lst .nk{display:none} .ko .ac::before{display:none} .lr{column-gap:8px;padding:0 6px} }
+th{font-size:12px;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel);cursor:pointer;user-select:none}
+.tbox{max-height:460px;overflow:auto;margin-top:8px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.p-aktif{background:var(--soft);color:var(--brand)}
+.p-ralanti{background:rgba(199,138,18,.15);color:var(--warn)}
+.p-inaktif{background:rgba(194,65,45,.14);color:var(--bad)}
+.p-san{background:rgba(127,140,141,.16);color:var(--muted)}
+.mini{display:inline-block;height:8px;border-radius:4px;background:var(--brand2);vertical-align:middle;margin-left:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.foot{font-size:12px;color:var(--muted);margin-top:14px}
+#login{max-width:380px;margin:12vh auto 0}
+#login label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+#login input{width:100%}
+.err{color:var(--bad);font-size:13px;min-height:1.2em;margin-top:10px}
+.hide{display:none!important}
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff!important;color:#000!important;font-size:11px}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+}
+.pr{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#000}
+.pr .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+.pr h1{font-size:18px;margin:0}
+.pr .meta{font-size:10px;text-align:right;color:#333;line-height:1.5}
+.pr h2{font-size:13px;margin:14px 0 4px;padding:4px 6px;background:#eee;border-left:4px solid #0f5d63;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pr table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:9.5px;margin:0}
+.pr td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr th,.pr td{border:1px solid #999;padding:3px 5px;text-align:left}
+.pr th{background:#f2f2f2;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;position:static;color:#000;cursor:default}
+.pr td.n,.pr th.n{text-align:right}
+.pr table.wr td,.pr table.wr th{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word} .pr table.wr th{word-break:normal;hyphens:auto;font-size:9px}
+.pr tr.st td{font-weight:700;background:#fafafa}
+.pr tr.at td{color:#666;font-style:italic}
+.pr tr{page-break-inside:avoid}
+.pr .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:36px;font-size:10.5px}
+.pr .sig div{border-top:1px solid #000;padding-top:4px;text-align:center}
+.pr .nb{font-size:9.5px;color:#444;margin-top:8px}
+.pr .blk{page-break-inside:avoid}
+.brandrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ver{font-size:12px;color:var(--muted);font-weight:500}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{background:transparent;color:var(--muted);border-radius:7px;padding:6px 14px;font-weight:600}
+.tabs button.on{background:var(--brand);color:#fff}
+.brandrow{max-width:100%;min-width:0} .tabs{flex-wrap:wrap;max-width:100%} @media (max-width:640px){ .tabs button{padding:6px 10px;font-size:14px} }
+.phead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:-4px 0 14px}
+.phead .sub{margin:0}
+button.ic{padding:6px 12px;font-size:18px;line-height:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:var(--fg);border-radius:0;padding:6px 12px;font-weight:600;font-size:13px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--soft);color:var(--brand)}
+tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
+.neg{color:var(--bad)}
+.warn{background:rgba(199,138,18,.12);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
+.p-depo{background:var(--soft);color:var(--brand)} .p-retre{background:rgba(194,65,45,.14);color:var(--bad)} .p-fre{background:rgba(199,138,18,.15);color:var(--warn)} .p-lot,.p-atant{background:rgba(127,140,141,.16);color:var(--muted)}
+.liq{margin-top:14px}
+.lq-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--soft);margin-bottom:14px}
+.lq-bar i{display:block;height:100%}
+.lq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.lq-grid .lbl{font-size:13px;color:var(--muted)} .lq-grid .note{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lq-grid .big{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:2px 0}
+.lq-grid .big.ok{color:var(--brand)} .lq-grid .big.sm{font-size:22px;color:var(--muted)}
+.lq-det{margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted);display:grid;gap:4px}
+.lq-det li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.lq-det b{color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lq-det .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+th[aria-sort=ascending]::after,.lh [data-ti][aria-sort=ascending]::after{content:" ↑"} th[aria-sort=descending]::after,.lh [data-ti][aria-sort=descending]::after{content:" ↓"}
+th:hover{color:var(--fg)} .lh [data-ti]{cursor:pointer;user-select:none}
+#fTJ tr.mh{cursor:pointer;background:var(--soft)} #fTJ tr.mh td{font-weight:650;border-bottom:1px solid var(--line)} #fTJ tr.mh:hover td{background:rgba(20,134,142,.12)}
+#fTJ tr.mh .chev{display:inline-grid;vertical-align:-5px;margin-right:8px} #fTJ tbody.open tr.mh .chev{transform:rotate(90deg);color:var(--brand);border-color:var(--brand2)}
+#fTJ tbody:not(.open) tr.dj{display:none} #fTJ tr.dj td:first-child{padding-left:42px}
+#fTP tbody tr{cursor:pointer} #fTP tbody tr:hover td{background:var(--soft)} #fTP tr.on td{background:var(--soft);font-weight:650}
+.big2{font-size:34px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.limx{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.limx .lr2{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.limx b{font-variant-numeric:tabular-nums}
+#fTE td{white-space:nowrap} #fTE td:last-child{white-space:normal;text-align:left;font-size:13px;color:var(--muted)}
+#fTE .mb{display:inline-block;height:8px;border-radius:4px;background:var(--bad);opacity:.7;vertical-align:middle;margin-left:6px}
+#gL td{white-space:nowrap} #gL td:nth-child(2){white-space:normal;font-size:13px;min-width:140px} #gL td .at{margin-left:6px}
+#gT tr.mh{cursor:pointer;background:var(--soft)} #gT tr.mh td{border-bottom:1px solid var(--line);vertical-align:top} #gT tr.mh .chev{display:inline-grid;vertical-align:-5px;margin-right:8px} #gT tbody.open tr.mh .chev{transform:rotate(90deg);color:var(--brand);border-color:var(--brand2)}
+#gT tbody:not(.open) tr.dj{display:none} #gT tbody.tqon tr.dj{display:table-row} #gT tr.mh .nk{margin-left:8px;font-weight:500}
+#gT td{white-space:nowrap;vertical-align:top} #gT td:first-child{white-space:normal;min-width:190px} #gT tr.dj td:first-child{padding-left:42px}
+.gks{font-size:12px;color:var(--muted);font-weight:400;margin-top:2px;white-space:normal}
+.gdz{display:flex;gap:4px;flex-wrap:nowrap} #gT td:nth-child(2){white-space:normal;min-width:96px} #gT td:nth-child(2) .pill{margin:1px 0} #gT td:last-child{min-width:150px;max-width:170px} #gT td:nth-child(9){white-space:normal;min-width:110px} .gb{padding:4px 9px;font-size:12px;border-radius:7px;background:transparent;border:1px solid var(--line);color:var(--fg)}
+.gb.ok.on{background:var(--brand);border-color:var(--brand);color:#fff} .gb.no.on{background:var(--bad);border-color:var(--bad);color:#fff} .gb.rs{color:var(--muted)}
+.gnote{margin-top:5px;width:100%;min-width:150px;font-size:12px;padding:4px 7px;background:var(--panel);border:1px solid var(--line);border-radius:6px} .gnote:disabled{opacity:.5}
+@media (max-width:1400px){ #gT th:nth-child(6),#gT td:nth-child(6),#gT th:nth-child(8),#gT td:nth-child(8){display:none} }
+#gT tr.gk-konsidere td:first-child{box-shadow:inset 3px 0 0 var(--brand)} #gT tr.gk-rejte td{opacity:.6} #gT tr.gk-rejte td:last-child{opacity:1}
+#fTJ td.rkc{text-align:left;white-space:normal;min-width:180px} .rkl{display:inline-block;margin:1px 10px 1px 0;font-size:13px} .rkl small{color:var(--bad);font-weight:600}
+#fTJ tr.mh .nk{margin-left:8px;font-weight:500}
+.tq{display:flex;align-items:center;gap:10px;margin-top:10px}
+.tq input{flex:0 1 300px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px 7px 32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237f8c8d' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px center}
+.tq .tqn{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tqx{display:none!important}
+#fTJ tbody.tqon tr.dj{display:table-row} .kg.tqon>.kd{grid-template-rows:1fr}
+.lgd{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lgd i.ln{height:3px;width:16px;border-radius:2px;background:var(--fg);vertical-align:3px}
+#fTJ td,#fTK td,#fTR td{white-space:nowrap}
+#fTR td:nth-child(2),#fTR th:nth-child(2){text-align:left}
+#fTR td:last-child{white-space:normal;text-align:left;color:var(--muted);font-size:13px}
+.pb{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--soft);vertical-align:middle;margin-left:6px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--warn)}
+.rk{display:grid;grid-template-columns:80px 1fr 58px;gap:10px;align-items:center;margin:10px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.rk .bar{height:14px;border-radius:4px;background:var(--warn);min-width:3px} .rk small{color:var(--muted)} .rk b{text-align:right}
+@media (max-width:640px){ .hn{display:none} .kpi .big{font-size:28px} .srow{grid-template-columns:110px 1fr 36px} }
+.tabs a{display:inline-block;color:var(--muted);border-radius:7px;padding:6px 14px;font-weight:600;text-decoration:none} .tabs a.on{background:var(--brand);color:#fff}
+h1.app{font-size:20px;white-space:nowrap} h1.app .ver{font-size:13px} @media (max-width:640px){ h1.app{font-size:17px;white-space:normal} }
+.p-sk{background:rgba(199,138,18,.18);color:#8a5a00;white-space:nowrap} .at-ok{color:var(--ok);font-weight:600} .at-ko{color:var(--bad);font-weight:600} .atcmp{margin-top:6px;font-size:13px} .mu{color:var(--muted)} td.atc{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="login" class="card hide">
+  <h1>Système de transition – Service Contrôle</h1>
+  <p class="sub">Konekte ak menm kont ou itilize nan aplikasyon an.</p>
+  <label for="email">Telefòn (8 chif), non itilizatè oswa imèl</label><input id="email" type="text" inputmode="email" autocomplete="username" placeholder="3700 1234">
+  <label for="password">Modpas</label><input id="password" type="password" autocomplete="current-password">
+  <div style="margin-top:16px"><button id="btnLogin" style="width:100%">Konekte</button></div>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="app" class="wrap hide">
+  <header class="top">
+    <div class="brandrow"><h1 class="app">Système de transition <span class="ver">Service Contrôle</span></h1><nav class="tabs"><a href="../">Epay</a><a href="./" class="on" aria-current="page">Grandon</a><a href="../kredi/">Kredi</a><a href="../jounen/">Jounen ajan</a></nav></div>
+    <button class="ghost" id="btnOut">Dekonekte</button>
+  </header>
+
+  <div id="pg-relve">
+    <section class="card rsearch">
+      <label for="rQ" class="cap" style="display:block;margin:0 0 6px">Chache yon kont Grandon pa nimewo (A-BSG-SM0077, SM0077, MS-B7MPI-FJP) oswa pa non kliyan an</label>
+      <div class="rbox"><input type="search" id="rQ" placeholder="Nimewo kont Grandon oswa non kliyan…" autocomplete="off"><div class="rres hide" id="rRes" role="listbox"></div></div>
+    </section>
+    <div id="rVid" class="lempty card" style="margin-top:12px">Chache yon kont Grandon pou wè relve tranzaksyon li yo.</div>
+    <div id="rKont" class="hide">
+      <section class="card rhead">
+        <div class="rid"><div class="lbl" id="rKat"></div><h2 id="rNom" style="font-size:22px"></h2>
+          <div class="rmeta" id="rMeta"></div></div>
+        <div class="rsol"><div class="lbl">Solde Grandon (sistèm)</div><div class="big" id="rSolde"></div><div class="atcmp" id="rAt"></div></div>
+      </section>
+      <div class="phead" style="margin:12px 0">
+        <div class="seg" id="rPer" role="group" aria-label="Peryòd"><button data-p="tout" class="on">Tout</button><button data-p="mwa">Mwa sa a</button><button data-p="30">30 jou</button><button data-p="90">90 jou</button></div>
+        <div class="ctrl"><label class="sub" for="rDeb" style="margin:0">Depi</label><input type="date" id="rDeb" min="2020-01-01" max="2099-12-31"><label class="sub" for="rFen" style="margin:0">rive</label><input type="date" id="rFen" min="2020-01-01" max="2099-12-31"><button class="ghost" id="rRef" title="Rechaje relve a ak dènye done Supabase yo">⟳ Rafrechi</button><button id="rPrint">🖨 Enprime relve a</button></div>
+      </div>
+      <section class="kpis">
+        <div class="card kpi"><div class="lbl">Solde ouvèti</div><div class="big" id="r_ouv">–</div><div class="note" id="rn_ouv"></div></div>
+        <div class="card kpi"><div class="lbl">Total kredi</div><div class="big" id="r_kre">–</div><div class="note" id="rn_kre"></div></div>
+        <div class="card kpi"><div class="lbl">Total debi</div><div class="big" id="r_deb">–</div><div class="note" id="rn_deb"></div></div>
+        <div class="card kpi hero"><div class="lbl">Solde fèmti</div><div class="big" id="r_fem">–</div><div class="note" id="rn_fem"></div></div>
+      </section>
+      <section class="card">
+        <div class="tools"><div><h2>Relve tranzaksyon yo</h2><p class="cap" id="rCap" style="margin-bottom:0"></p></div></div>
+        <div class="tbox" style="max-height:620px"><table id="rT"><thead><tr><th>Dat</th><th class="hn">Lè</th><th style="text-align:left">Tip</th><th>Kredi</th><th>Debi</th><th class="hn">Solde avan<br>deklare</th><th>Solde apre<br>deklare</th><th>Solde apre<br>sistèm</th><th>Ekar</th><th class="hn" style="text-align:left">Ajan</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+      </section>
+      <p class="foot">Kredi = depo, solde inisyal, virman antre. Debi = retrè, frè, virman soti. Solde sistèm = sa Supabase kalkile apre chak tranzaksyon. Ekar = solde apre deklare − solde apre sistèm. Tranzaksyon an atant parèt an italik; yo pa konte nan total yo.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://fdsuyqbscrnityotpmbc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_a6JkadFn9ctIdCw7kBTPPw_7guHvavF";
+// v24 : koneksyon ki koupe (wifi, Chromebook ki dòmi) → « TypeError: Failed to fetch ».
+// Nou reseye otomatikman 3 fwa (1 s, 2 s, 4 s) anvan nou montre yon erè.
+async function fetchReseye(url, opt) {
+  let e0;
+  for (let i = 0; i < 4; i++) {
+    try { return await fetch(url, opt); }
+    catch (e) { e0 = e; if (opt && opt.signal && opt.signal.aborted) throw e; await new Promise((r) => setTimeout(r, 1000 * 2 ** i)); }
+  }
+  throw e0;
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchReseye } });
+function errTx(error) {
+  const m = (error && error.message) || String(error || '');
+  return /Failed to fetch|NetworkError|Load failed|network/i.test(m) ? 'Koneksyon entènèt la koupe. Verifye wifi a epi reseye.' : m;
+}
+window.addEventListener('online', () => { const v = document.getElementById('rVid'); if (v && /Koneksyon|Failed/.test(v.textContent) && typeof rId !== 'undefined' && rId) rOuvri(rId); });
+const $ = (id) => document.getElementById(id);
+const nf = new Intl.NumberFormat('fr-FR');
+const fN = (v) => nf.format(Math.round(+v || 0));
+const fP = (a, b) => b ? Math.round(a / b * 100) + '\u00a0%' : '–';
+const fC = (v) => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : v >= 1e3 ? Math.round(v / 1e3) + ' k' : String(v);
+const MOIS = ['jan', 'fev', 'mas', 'avr', 'me', 'jen', 'jiy', 'out', 'sep', 'okt', 'nov', 'des'];
+const fD = (s) => { if (!s) return '–'; const [y, m, d] = s.slice(0, 10).split('-'); return `${+d} ${MOIS[+m - 1]}${y !== String(new Date().getFullYear()) ? ' ' + y : ''}`; };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+async function start() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) {
+    $('login').classList.add('hide'); $('app').classList.remove('hide');
+    sb.auth.getUser().then(({ data }) => { const u = data && data.user; moun = u ? (u.email || '').replace(/^509(\d{8})@ajan\.grandon\.invalid$/, '$1').replace(/@comptes\.bwatsekrem\.com$/, '') : ''; });
+    setTimeout(() => $('rQ').focus(), 50);
+    const no = new URLSearchParams(location.search).get('kont'); if (no && !rId) rOuvriNo(no);
+  }
+  else { $('app').classList.add('hide'); $('login').classList.remove('hide'); }
+}
+// 8 chif telefòn → 509XXXXXXXX@ajan.grandon.invalid (menm règ ak aplikasyon ajan an)
+function idanEmail(ident) {
+  const t0 = String(ident || '').trim();
+  if (t0.includes('@')) return /^[^@\s]+@[^@\s]+$/.test(t0) ? t0.toLowerCase() : null;
+  let d = t0.replace(/\D/g, ''); if (d.length === 11 && d.startsWith('509')) d = d.slice(3);
+  if (/^\d{8}$/.test(d)) return `509${d}@ajan.grandon.invalid`;
+  // Kontwolè / admin sistèm kontwòl la : non itilizatè → non@comptes.bwatsekrem.com
+  if (/^[A-Za-z][A-Za-z0-9._-]*$/.test(t0)) return `${t0.toLowerCase()}@comptes.bwatsekrem.com`;
+  return null;
+}
+$('btnLogin').onclick = async () => {
+  $('loginErr').textContent = ''; $('btnLogin').disabled = true;
+  const email = idanEmail($('email').value);
+  if (!email) { $('btnLogin').disabled = false; $('loginErr').textContent = 'Tape 8 chif telefòn ou, non itilizatè ou oswa imèl ou.'; return; }
+  const { error } = await sb.auth.signInWithPassword({ email, password: $('password').value });
+  $('btnLogin').disabled = false;
+  if (error) $('loginErr').textContent = 'Koneksyon an echwe : ' + error.message; else start();
+};
+$('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnLogin').click(); });
+$('btnOut').onclick = async () => { await sb.auth.signOut(); start(); };
+const iso = (d) => d.toISOString().slice(0, 10);
+const addJ = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const fS = (v) => v == null ? '–' : fN(v);
+const sSum = (ts, f) => { const v = ts.filter((t) => t[f] != null); return v.length ? v.reduce((s, t) => s + t[f], 0) : null; };
+const ekar = (t) => t.sap_d != null && t.sap_s != null && Math.round(t.sap_d) !== Math.round(t.sap_s);
+let moun = '';
+/* ---------- paj Relve kont ---------- */
+const PAJ_KAT = 'grandon'; // 'epay' = kont epay (pa Grandon) · 'grandon' = kont Grandon
+let R = null, rId = null, rPer = 'tout', rT = null, rSel = -1, rLis = [];
+const TIPN = { D: 'Depo', R: 'Retrè', FL: 'Frè livrè', FA: 'Frè oto', S: 'Frè sèvis', V: 'Virman', SI: 'Solde inisyal' };
+function rTip(t) { if (t.si) return 'Solde inisyal'; let s = TIPN[t.tip] || t.tip; if (t.tip === 'FL' && t.type_frais_livret) s += ' (' + t.type_frais_livret + ')'; if (t.virement_from) s += ' ← ' + t.virement_from; if (t.virement_to) s += ' → ' + t.virement_to; return s; }
+function rSens(t) { // +1 kredi, -1 debi
+  if (t.si) return 1;
+  if (t.sav_s != null && t.sap_s != null && t.sap_s !== t.sav_s) return t.sap_s > t.sav_s ? 1 : -1;
+  return ['D', 'SI'].includes(t.tip) ? 1 : -1;
+}
+$('rQ').addEventListener('input', () => { clearTimeout(rT); rT = setTimeout(rChache, 250); });
+$('rQ').addEventListener('keydown', (e) => {
+  const bs = [...$('rRes').querySelectorAll('button')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!bs.length) return; rSel = (rSel + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('sel', i === rSel)); bs[rSel].scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter') { e.preventDefault(); clearTimeout(rT); if (bs.length) (bs[rSel >= 0 ? rSel : 0]).click(); else rChache(true); }
+  else if (e.key === 'Escape') $('rRes').classList.add('hide');
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.rbox')) $('rRes').classList.add('hide'); });
+async function rChache(oto) {
+  const q = $('rQ').value.trim().replace(/\s+/g, ' ');
+  if (q.length < 2) { $('rRes').classList.add('hide'); return; }
+  const { data, error } = await sb.rpc('dashboard_kont_chache', { p_q: q, p_kat: PAJ_KAT });
+  if (error) { $('rRes').innerHTML = `<div class="lempty">Erè : ${esc(errTx(error))}</div>`; $('rRes').classList.remove('hide'); return; }
+  rLis = data || []; rSel = -1;
+  if (oto && rLis.length === 1) { rOuvri(rLis[0].id); return; }
+  $('rRes').innerHTML = rLis.length ? rLis.map((k, i) => `<button type="button" data-i="${i}"><b>${esc(k.no_compte_ancien || k.no_compte)}</b><span class="s">${fN(k.solde)} G</span><small>${esc(k.kliyan)} · ${esc(k.no_compte)}</small></button>`).join('') : '<div class="lempty">Okenn kont pa koresponn.</div>';
+  $('rRes').classList.remove('hide');
+}
+$('rRes').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) rOuvri(rLis[+b.dataset.i].id); });
+async function rOuvriNo(no) { // ?kont=A-BSG-NC0032 nan lyen an
+  $('rQ').value = no;
+  const { data } = await sb.rpc('dashboard_kont_chache', { p_q: no });  // tout kategori : si se pa bon onglè a, rRender voye l sou bon an
+  const k = (data || []).find((x) => x.no_compte === no || x.no_compte_ancien === no) || (data || [])[0];
+  if (k) rOuvri(k.id);
+}
+function rPeryod() {
+  const today = iso(new Date(Date.now() - 4 * 3600e3));
+  if (rPer === 'tout') return [null, null];
+  if (rPer === 'mwa') return [today.slice(0, 8) + '01', today];
+  return [addJ(today, -(+rPer) + 1), today];
+}
+async function rOuvri(id, deb, fen) {
+  rId = id; $('rRes').classList.add('hide');
+  if (deb === undefined) [deb, fen] = rPeryod();
+  $('rCap').textContent = 'Chajman…';
+  const { data, error } = await sb.rpc('dashboard_releve', { p_id: id, p_deb: deb || null, p_fen: fen || null });
+  if (error) { $('rVid').innerHTML = 'Erè : ' + esc(errTx(error)) + ' <button type="button" class="ghost" id="rReseye" style="margin-left:8px">Reseye</button>'; $('rReseye').onclick = () => rOuvri(id, deb, fen); $('rVid').classList.remove('hide'); $('rKont').classList.add('hide'); return; }
+  R = data; rRender();
+}
+document.querySelectorAll('#rPer button').forEach((b) => b.onclick = () => { rPer = b.dataset.p; document.querySelectorAll('#rPer button').forEach((x) => x.classList.toggle('on', x === b)); if (rId) rOuvri(rId); });
+['rDeb', 'rFen'].forEach((id) => { $(id).addEventListener('change', () => { const d = $('rDeb').value, f = $('rFen').value; if (rId && $(id).validity.valid && d && f) { rPer = ''; document.querySelectorAll('#rPer button').forEach((x) => x.classList.remove('on')); rOuvri(rId, d, f); } }); $(id).addEventListener('blur', () => { if (R) { $('rDeb').value = R.deb; $('rFen').value = R.fen; } }); });
+function rKalk() {
+  const tx = R.tx, ok = tx.filter((t) => t.statut === 'confirmed');
+  let kre = 0, deb = 0, nk = 0, nd = 0;
+  ok.forEach((t) => { if (rSens(t) > 0) { kre += t.montant; nk++; } else { deb += t.montant; nd++; } });
+  const ouv = R.solde_ouveti != null ? R.solde_ouveti : (ok.length ? (ok[0].si ? 0 : (ok[0].sav_s ?? 0)) : (R.kont.solde ?? 0));
+  const last = [...ok].reverse().find((t) => t.sap_s != null);
+  const fem = last ? last.sap_s : ouv;
+  return { ok, kre, deb, nk, nd, ouv, fem, nEk: tx.filter(ekar).length };
+}
+function rRender() {
+  const k = R.kont; if (!k) return;
+  if ((k.kategori === 'Grandon') !== (PAJ_KAT === 'grandon')) { location.replace((PAJ_KAT === 'grandon' ? '../' : 'grandon/') + '?kont=' + encodeURIComponent(k.no_compte_ancien || k.no_compte)); return; }
+  $('rVid').classList.add('hide'); $('rKont').classList.remove('hide');
+  $('rKat').textContent = [k.kategori, k.type].filter(Boolean).join(' · ');
+  $('rNom').textContent = k.kliyan || '—';
+  $('rMeta').innerHTML = [['Kont', k.no_compte_ancien], ['Nouvo nimewo', k.no_compte], ['Ajan', k.ajan], ['Kreye', fD(k.date_creation)], ['Telefòn', k.telefon], ['Adrès', k.adres]].filter((x) => x[1]).map(([l, v]) => `<span>${l} : <b>${esc(v)}</b></span>`).join('');
+  $('rSolde').textContent = fN(k.solde) + ' G'; rAtLoad();
+  $('rDeb').value = R.deb; $('rFen').value = R.fen;
+  const s = rKalk();
+  $('r_ouv').textContent = fN(s.ouv); $('rn_ouv').textContent = `Anvan ${fD(R.deb)}`;
+  $('r_kre').textContent = fN(s.kre); $('rn_kre').textContent = `${s.nk} tranzaksyon`;
+  $('r_deb').textContent = fN(s.deb); $('rn_deb').textContent = `${s.nd} tranzaksyon`;
+  $('r_fem').textContent = fN(s.fem) + ' G'; $('rn_fem').textContent = `Nan dat ${fD(R.fen)}`;
+  $('rCap').innerHTML = `${fD(R.deb)} → ${fD(R.fen)} · ${R.tx.length} tranzaksyon${s.nEk ? ` · <b class="neg">${s.nEk} ekar solde</b>` : ''}${R.tx.some((t) => t.sk) ? ` · <b style="color:#8a5a00">${R.tx.filter((t) => t.sk).length} san kanè</b>` : ''}`;
+  $('rT').querySelector('tbody').innerHTML = R.tx.length ? R.tx.map((t) => {
+    const sg = rSens(t), ek = ekar(t), at = t.statut !== 'confirmed';
+    return `<tr class="${at ? 'at' : ''}${ek ? ' ek' : ''}${t.si ? ' si' : ''}"><td>${fD(t.date_transaction)}</td><td class="hn">${(t.created_at || t.date_transaction || '').slice(11, 16)}</td><td style="text-align:left">${esc(rTip(t))}${skPill(t)}${at ? ' <span class="pill p-atant">An atant</span>' : ''}</td><td>${sg > 0 ? fN(t.montant) : ''}</td><td class="neg">${sg < 0 ? fN(t.montant) : ''}</td><td class="hn">${fS(t.sav_d)}</td><td class="sd">${fS(t.sap_d)}</td><td><b>${fS(t.sap_s)}</b></td><td class="${ek ? 'neg' : ''}">${ek ? fN(t.sap_d - t.sap_s) : ''}</td><td class="hn" style="text-align:left">${esc(t.ajan || '')}</td></tr>`;
+  }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--muted)">Okenn tranzaksyon nan peryòd sa a</td></tr>';
+  $('rT').querySelector('tfoot').innerHTML = R.tx.length ? `<tr><td colspan="3" style="text-align:left">Total (konfime)</td><td>${fN(s.kre)}</td><td class="neg">${fN(s.deb)}</td><td class="hn"></td><td></td><td>${fN(s.fem)}</td><td></td><td class="hn"></td></tr>` : '';
+}
+async function rAtLoad() {
+  const k = R.kont, kod = String(k.no_compte_ancien || k.no_compte || '').toUpperCase();
+  if (R._atKod === kod) return; R._atKod = kod;
+  $('rAt').innerHTML = '<span class="mu">Airtable : chajman…</span>';
+  try {
+    const d = await soldeAirtable({ [PAJ_KAT]: [kod] }); if (!R || R._atKod !== kod) return;
+    const v = d[PAJ_KAT][kod]; R._at = v; R._atC = atCmp(v, k.solde);
+    $('rAt').innerHTML = `Airtable (Programme Grandon) : <b>${v == null ? '–' : fN(v) + ' G'}</b> · ${R._atC.html}`;
+  } catch (e) { $('rAt').innerHTML = `<span class="mu">Airtable : ${esc(errTx(e))}</span> <button type="button" class="ghost" id="rAtRe" style="padding:2px 8px">Reseye</button>`; $('rAtRe').onclick = () => { R._atKod = null; rAtLoad(); }; }
+}
+function rPrint() {
+  if (!R || !R.kont) return;
+  const k = R.kont, s = rKalk();
+  const rows = R.tx.map((t) => { const sg = rSens(t), ek = ekar(t), at = t.statut !== 'confirmed';
+    return `<tr class="${at ? 'at' : ''}"><td>${fD(t.date_transaction)}</td><td>${esc(rTip(t))}${t.sk ? ' (san kanè)' : ''}${at ? ' *' : ''}</td><td class="n">${sg > 0 ? fN(t.montant) : ''}</td><td class="n">${sg < 0 ? fN(t.montant) : ''}</td><td class="n">${fS(t.sav_d)}</td><td class="n">${fS(t.sap_d)}</td><td class="n"><b>${fS(t.sap_s)}</b></td><td class="n">${ek ? '<b>' + fN(t.sap_d - t.sap_s) + '</b>' : ''}</td><td>${esc(t.ajan || '')}</td></tr>`; }).join('');
+  $('printArea').innerHTML = `<div class="pr">
+    <div class="ph"><div><h1>Bwat Sekrem · Service Contrôle — Relve kont Grandon</h1><div style="font-size:12px;margin-top:2px">${fD(R.deb)} → ${fD(R.fen)}</div></div><div class="meta">Enprime ${new Date().toLocaleString('fr-FR')}<br>${esc(moun)}</div></div>
+    <table style="margin-bottom:10px"><tbody>
+      <tr><td style="width:18%"><b>Kliyan</b></td><td>${esc(k.kliyan)}</td><td style="width:18%"><b>Kont</b></td><td>${esc(k.no_compte_ancien || '')} · ${esc(k.no_compte)}</td></tr>
+      <tr><td><b>Kategori</b></td><td>${esc([k.kategori, k.type].filter(Boolean).join(' · '))}</td><td><b>Ajan</b></td><td>${esc(k.ajan || '')}</td></tr>
+      <tr><td><b>Telefòn</b></td><td>${esc(k.telefon || '')}</td><td><b>Kreye</b></td><td>${fD(k.date_creation)}</td></tr></tbody></table>
+    <table style="margin-bottom:10px"><thead><tr><th class="n">Solde ouvèti</th><th class="n">Total kredi</th><th class="n">Total debi</th><th class="n">Solde fèmti</th><th class="n">Tranzaksyon</th></tr></thead>
+      <tbody><tr><td class="n">${fN(s.ouv)}</td><td class="n">${fN(s.kre)}</td><td class="n">${fN(s.deb)}</td><td class="n"><b>${fN(s.fem)}</b></td><td class="n">${R.tx.length}</td></tr></tbody></table>
+    <table><thead><tr><th style="width:62px">Dat</th><th>Tip</th><th class="n" style="width:62px">Kredi</th><th class="n" style="width:62px">Debi</th><th class="n" style="width:62px">Avan dekl.</th><th class="n" style="width:62px">Apre dekl.</th><th class="n" style="width:66px">Apre sistèm</th><th class="n" style="width:56px">Ekar</th><th style="width:90px">Ajan</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="9">Okenn tranzaksyon</td></tr>'}<tr class="st"><td colspan="2">Total (konfime)</td><td class="n">${fN(s.kre)}</td><td class="n">${fN(s.deb)}</td><td colspan="2"></td><td class="n">${fN(s.fem)}</td><td colspan="2"></td></tr></tbody></table>
+    ${R.tx.some((t) => t.statut !== 'confirmed') ? '<p class="nb">* Tranzaksyon an atant validasyon : yo pa konte nan total yo.</p>' : ''}
+    ${R._atC ? `<p class="nb">Solde Airtable (Programme Grandon) : ${R._at == null ? '–' : fN(R._at) + ' G'} · Supabase : ${fN(k.solde)} G · ${R._atC.ok === true ? 'Korek' : R._atC.ok === false ? 'Pa korek' : 'Pa konpare'}</p>` : ''}
+    <p class="nb">Solde sistèm = solde Supabase kalkile apre chak tranzaksyon. Ekar = solde apre deklare − solde apre sistèm.</p>
+    <div class="sig"><div>Kliyan</div><div>Ajan</div><div>Manadjè</div></div></div>`;
+  document.title = `Relve ${k.no_compte_ancien || k.no_compte}`;
+  window.print(); setTimeout(() => { document.title = 'Relve Grandon · Système de transition – Service Contrôle'; }, 500);
+}
+$('rPrint').onclick = rPrint;
+$('rRef').onclick = async () => {
+  if (!rId || !R) return;
+  const b = $('rRef'); b.disabled = true; b.textContent = '⟳ …';
+  await rOuvri(rId, rPer ? undefined : R.deb, rPer ? undefined : R.fen);
+  b.disabled = false; b.textContent = '⟳ Rafrechi';
+  $('rCap').insertAdjacentHTML('beforeend', ` · <span style="color:var(--ok)">rafrechi ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>`);
+};
+/* ---------- San kanè + konparezon Airtable ---------- */
+const skPill = (t) => t.sk ? ` <span class="pill p-sk" title="${t.sk_konfime ? 'Ajan an konfime tranzaksyon an antre nan kanè a le ' + fD(t.sk_konfime) : 'Poko antre nan kanè a : kont lan bloke'}">📒 San kanè${t.sk_konfime ? ' · antre' : ''}</span>` : '';
+async function soldeAirtable(body) { // fonksyon Supabase « solde-airtable » (li sèlman) : { epay, grandon, kredi }
+  const { data, error } = await sb.functions.invoke('solde-airtable', { body });
+  if (error) { let m = error.message; try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (e) {} throw new Error(m); }
+  return Object.assign({ epay: {}, grandon: {}, kredi: {} }, data || {});
+}
+function atCmp(at, sbv) { // at = solde Airtable (undefined = kont lan pa nan Airtable)
+  if (at === undefined) return { ok: null, html: '<span class="mu">pa jwenn kont lan nan Airtable</span>' };
+  if (at === null) return { ok: null, html: '<span class="mu">Airtable pa gen solde</span>' };
+  const d = Math.round(at) - Math.round(sbv || 0);
+  return d === 0 ? { ok: true, html: '<span class="at-ok">✓ Korek</span>' }
+    : { ok: false, d, html: `<span class="at-ko">✗ Pa korek</span> <span class="mu">(Airtable ${d > 0 ? '+' : '−'}${fN(Math.abs(d))} G pase Supabase)</span>` };
+}
+/* ---------- Tri sou tout kolòn (tablo ak lis) ---------- */
+const TRI_M = { jan: 1, fev: 2, mas: 3, avr: 4, me: 5, jen: 6, jiy: 7, out: 8, sep: 9, okt: 10, nov: 11, des: 12 };
+function triVal(c) {
+  if (!c) return null;
+  if (c.dataset.v !== undefined) { const v = c.dataset.v; if (v === '') return null; return v !== '' && !isNaN(+v) ? +v : v; }
+  const t = c.textContent.trim();
+  if (!t || t === '–' || t === '-') return null;
+  const d = t.match(/^(\d{1,2}) (jan|fev|mas|avr|me|jen|jiy|out|sep|okt|nov|des)(?: (\d{4}))?\b/);
+  if (d) return `${d[3] || new Date().getFullYear()}-${String(TRI_M[d[2]]).padStart(2, '0')}-${d[1].padStart(2, '0')}`;
+  const n = t.replace(/[\s  ]/g, '').replace(/[−–]/g, '-');
+  if (/^-?\d+(?:[.,]\d+)?(?:%|G|j|jou|tx|kont)?$/.test(n)) return parseFloat(n.replace(',', '.'));
+  return t.toLowerCase();
+}
+function triCmp(a, b, dir) {
+  if (a === null && b === null) return 0; if (a === null) return 1; if (b === null) return -1;
+  if (typeof a === 'number' && typeof b === 'number') return (a - b) * dir;
+  if (typeof a === 'number') return -1; if (typeof b === 'number') return 1;
+  return String(a).localeCompare(String(b), 'fr') * dir;
+}
+const TRI_S = new WeakMap();
+function triTablo(tb) {
+  const st = TRI_S.get(tb); if (!st) return;
+  const ths = [...tb.tHead.rows[0].cells];
+  ths.forEach((th, i) => th.setAttribute('aria-sort', i === st.i ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'));
+  st.obs.disconnect();
+  const bodies = [...tb.tBodies];
+  for (const b of bodies) {
+    const rs = [...b.rows], grp = rs.filter((r) => r.classList.contains('grp')), det = rs.filter((r) => !r.classList.contains('grp') && r.cells.length > 1);
+    if (det.length < 2) continue;
+    det.map((r) => [r, triVal(r.cells[st.i])]).sort((x, y) => triCmp(x[1], y[1], st.dir)).forEach(([r]) => b.appendChild(r));
+    grp.forEach((r) => b.prepend(r));
+  }
+  if (bodies.length > 1 && bodies.every((b) => b.rows[0]?.classList.contains('grp'))) {
+    const after = tb.tFoot || null;
+    bodies.map((b) => [b, triVal(b.rows[0].cells[st.i])]).sort((x, y) => triCmp(x[1], y[1], st.dir)).forEach(([b]) => tb.insertBefore(b, after));
+  }
+  st.obs.observe(tb, { childList: true, subtree: true });
+}
+function triLis(ls) {
+  const st = TRI_S.get(ls); if (!st) return;
+  const hs = [...ls.querySelectorAll('.lh > div')];
+  hs.forEach((h, i) => h.setAttribute('aria-sort', i === st.i ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'));
+  st.obs.disconnect();
+  const v = (row) => triVal(row.children[st.i]);
+  ls.querySelectorAll('.box').forEach((bx) => { [...bx.children].filter((r) => r.classList.contains('ko')).map((r) => [r, v(r)]).sort((x, y) => triCmp(x[1], y[1], st.dir)).forEach(([r]) => bx.appendChild(r)); });
+  const body = ls.querySelector('.kg')?.parentElement;
+  if (body) {
+    const tot = [...body.children].filter((r) => !r.classList.contains('kg'));
+    [...body.children].filter((r) => r.classList.contains('kg')).map((g) => [g, v(g.querySelector('.kl'))]).sort((x, y) => triCmp(x[1], y[1], st.dir)).forEach(([g]) => body.appendChild(g));
+    tot.forEach((r) => body.appendChild(r));
+  }
+  st.obs.observe(ls, { childList: true, subtree: true });
+}
+function triInit() {
+  document.querySelectorAll('table').forEach((tb) => {
+    if (!tb.tHead || tb.closest('#printArea')) return;
+    [...tb.tHead.rows[0].cells].forEach((th, i) => {
+      th.title = th.title || 'Klike pou klase';
+      th.addEventListener('click', () => {
+        let st = TRI_S.get(tb);
+        if (!st) { st = { i: -1, dir: 1, obs: new MutationObserver(() => triTablo(tb)) }; TRI_S.set(tb, st); }
+        if (st.i === i) st.dir = -st.dir;
+        else { st.i = i; const r = [...tb.tBodies].flatMap((b) => [...b.rows]).find((x) => x.cells.length > 1 && triVal(x.cells[i]) !== null); st.dir = r && typeof triVal(r.cells[i]) === 'number' ? -1 : 1; }
+        triTablo(tb);
+      });
+    });
+  });
+}
+triInit();
+/* ---------- Rechèch nan chak lis / tablo ---------- */
+const tqNorm = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s  ]+/g, ' ').replace(/[−–]/g, '-');
+function tqMatch(el, q) { const t = tqNorm(el.textContent); return t.includes(q) || (/\d/.test(q) && t.replace(/ /g, '').includes(q.replace(/ /g, ''))); }
+function tqTablo(tb, inp, out) {
+  const q = tqNorm(inp.value.trim());
+  let n = 0, tot = 0;
+  for (const b of tb.tBodies) {
+    const rs = [...b.rows], grp = rs.filter((r) => r.classList.contains('grp')), det = rs.filter((r) => !r.classList.contains('grp') && r.cells.length > 1);
+    const gOk = q && grp.some((r) => tqMatch(r, q));
+    let any = false;
+    det.forEach((r) => { tot++; const ok = !q || gOk || tqMatch(r, q); r.classList.toggle('tqx', !ok); if (ok) { n++; any = true; } });
+    grp.forEach((r) => r.classList.toggle('tqx', !!q && !any && !gOk));
+    b.classList.toggle('tqon', !!q && any);
+  }
+  out.textContent = q ? `${n} / ${tot}` : '';
+}
+function tqLis(ls, inp, out) {
+  const q = tqNorm(inp.value.trim());
+  let n = 0, tot = 0;
+  ls.querySelectorAll('.kg').forEach((g) => {
+    const kl = g.querySelector('.kl'), ks = [...g.querySelectorAll('.ko')];
+    const gOk = q && tqMatch(kl, q);
+    let any = false;
+    ks.forEach((r) => { tot++; const ok = !q || gOk || tqMatch(r, q); r.classList.toggle('tqx', !ok); if (ok) { n++; any = true; } });
+    g.classList.toggle('tqx', !!q && !any && !gOk);
+    g.classList.toggle('tqon', !!q && any && !gOk);
+  });
+  out.textContent = q ? `${n} / ${tot}` : '';
+}
+function tqInit() {
+  const mk = (el, fn) => {
+    const box = el.closest('.tbox') || el;
+    const w = document.createElement('div'); w.className = 'tq';
+    w.innerHTML = '<input type="search" placeholder="Chache nan lis la…" aria-label="Chache nan lis la"><span class="tqn"></span>';
+    box.before(w);
+    const inp = w.querySelector('input'), out = w.querySelector('.tqn');
+    const go = () => fn(el, inp, out);
+    inp.addEventListener('input', go);
+    new MutationObserver(go).observe(el, { childList: true, subtree: true });
+  };
+  if ($('rT')) mk($('rT'), tqTablo);
+}
+tqInit();
+start();
+</script>
+<div id="printArea"></div>
+</body>
+</html>

@@ -33,3 +33,11 @@ Chak tranzaksyon (epay + kredi) ajan yo pase nan yon jounen.
 - **📒 San kanè** : tranzaksyon ajan an make « kliyan an peye san kanè » nan aplikasyon an (tab `grandon_san_kane`, menm ID ak tranzaksyon an). « antre » = yon ajan konfime li antre nan kanè a apre.
 - **Airtable** : fonksyon Edge `solde-airtable` (li sèlman) bay solde Airtable kont yo : epay = `Solde Definitif` (baz Epargne, tab Compte Epargne), kredi = `Restant` (baz Credit Bwat Sekrem, tab Compte Credit). Paj yo konpare l ak solde Supabase kont lan jodi a : ✓ Korek / ✗ Pa korek.
   Kòd la sou Supabase : Edge Functions → `solde-airtable` (verify_jwt, tcheke `releve_peut_voir()`, sèvi ak sekrè `AIRTABLE_TOKEN`).
+
+## Grandon (`grandon/`)
+
+Kont Grandon yo (kategori « Grandon », kòd A-BSG-…) gen pwòp onglè yo ; onglè Epay la pa montre yo ankò
+(si yo louvri yon kont Grandon sou Epay, paj la voye l sou onglè Grandon an).
+- Rechèch : `dashboard_kont_chache(p_q, p_kat)` ak p_kat = 'epay' oswa 'grandon'.
+- Airtable : baz « Programme Grandon », tab « Compte Grandon », kolòn « Solde Grandon Definitif ».
+- Jounen ajan : filtè Tout / Epay / Grandon / Kredi, kat « Depo Grandon », kolòn Grandon nan rezime pa ajan.
