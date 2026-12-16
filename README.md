@@ -47,3 +47,11 @@ Kont Grandon yo (kategori « Grandon », kòd A-BSG-…) gen pwòp onglè yo ; o
 - `assets/teme.css` : teme komen 4 paj yo (ba anlè, kat, tablo, paj koneksyon, ekran akèy). Li chaje apre stil chak paj.
 - `assets/akey.js` : ekran « Hello, [non] 👋 » apre koneksyon (yon fwa pa sesyon) ak non + wòl moun nan nan ba anlè a.
   Non an soti nan fonksyon Supabase `releve_mwen()` (grandon_ajan.nom, sinon profiles).
+
+## Rapprochement (`rapprochement/`)
+
+Ansyen paj « Rapwochman BSO » (depo `bwatsekrem-app/ajan`, `ep-tes/rapwochman/pwod/`), mete nan Système de transition :
+ba anlè ak koneksyon sit la (menm sesyon Supabase), ekran akèy, koulè sit la, tèks an fransè.
+Menm 10 sou-onglè yo (Résumé, Par agent, Par jour, Soldes des comptes, Erreurs de saisie, Synchro, Comptes, Rapport agent, Journal agent, Agents)
+ak menm fonksyon Supabase yo (`rapw_*`, `sync_kont_*`, Edge `rapwochman-bso`, `rapwochman-sync`, `sync-kont`, `rapo-ajan`).
+Aksè : `rapw_aks()` = admin ak manadjè sèlman (kontwolè yo pa gen aksè : paj la gen aksyon ki ekri nan Airtable ak Supabase).

@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Rapprochement · Système de transition – Service Contrôle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --bg:#f3f5f8;--kat:#ffffff;--kat2:#f8fafc;--tx:#14202e;--mut:#5f6b7a;--li:#e2e7ee;--li2:#eef1f5;
+  --pri:#0b5560;--pri2:#11808a;--pri-t:#e3f0f1;--ak:#14a39a;
+  --ok:#0f7a46;--okb:#e5f5ec;--er:#b42318;--erb:#fdecea;--av:#a15c07;--avb:#fff3e0;--th:#f1f4f8;--imp:#eaf6f1;
+  --om:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);--om2:0 10px 30px rgba(16,24,40,.12);
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1218;--kat:#151c25;--kat2:#18212b;--tx:#e7ecf2;--mut:#93a0ae;--li:#26313d;--li2:#1d2731;
+  --pri:#4ea3db;--pri2:#6cb6e6;--pri-t:#132b3d;--ak:#3cc7bd;
+  --ok:#4cc38a;--okb:#123323;--er:#ff8076;--erb:#3a1a18;--av:#f5b54f;--avb:#352610;--th:#1a232d;--imp:#12302a;
+  --om:0 1px 2px rgba(0,0,0,.4);--om2:0 10px 30px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum" 1}
+/* ---------- Antèt ---------- */
+header{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:12px 22px;background:linear-gradient(120deg,#062f4a 0%,#094368 55%,#0e5f86 100%);color:#fff;box-shadow:0 2px 10px rgba(6,47,74,.25)}
+.mak{display:flex;gap:12px;align-items:center}
+.logo{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.logo svg{width:22px;height:22px}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sou{font-size:12px;opacity:.75;margin-top:1px}
+header .row{align-items:center}
+header label{color:rgba(255,255,255,.75)}
+header select{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+header select option{color:#14202e}
+header button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+header button:hover{background:rgba(255,255,255,.2)}
+.moun{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.95}
+.moun:not(:empty)::before{content:"";width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+.env{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:700;letter-spacing:.04em}
+.env.tes{background:#fde68a;color:#78350f}.env.prod{background:#fecaca;color:#7f1d1d}
+/* ---------- Kò ---------- */
+main{padding:20px 22px 40px;max-width:1440px;margin:auto}
+h2{font-size:15px;margin:0 0 10px;font-weight:650;letter-spacing:-.01em}
+.kat{background:var(--kat);border:1px solid var(--li);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;box-shadow:var(--om)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut);font-weight:500}
+input,select,button,textarea{font:inherit}
+input,select{padding:8px 11px;border:1px solid var(--li);border-radius:9px;background:var(--kat);color:var(--tx);min-height:38px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-t)}
+button{padding:8px 14px;border:1px solid var(--li);border-radius:9px;background:var(--kat);color:var(--tx);cursor:pointer;font-weight:550;min-height:38px;transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover{background:var(--th)}
+button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--pri-t)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 1px 2px rgba(9,67,104,.3)}
+button.pri:hover{background:var(--pri2);border-color:var(--pri2)}
+button.danje{background:var(--er);border-color:var(--er);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.mut{color:var(--mut)}
+/* Filtè */
+.filt{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+.filt .gwoup{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.chips{display:inline-flex;background:var(--th);border-radius:10px;padding:3px;gap:2px}
+.chips button{border:none;background:transparent;min-height:32px;padding:6px 12px;border-radius:8px;color:var(--mut);font-size:13px}
+.chips button:hover{background:var(--kat);color:var(--tx)}
+.swich{flex-direction:row!important;align-items:center;gap:8px!important;cursor:pointer;color:var(--tx)!important;font-weight:500}
+.swich input{appearance:none;width:34px;height:20px;min-height:0;padding:0;border-radius:20px;background:var(--li);position:relative;cursor:pointer;border:none;transition:background .15s}
+.swich input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.swich input:checked{background:var(--ak)}.swich input:checked::after{left:16px}
+#chaje{min-width:120px}
+.prog{height:4px;background:var(--li2);border-radius:4px;overflow:hidden;margin-top:12px}
+.prog>div{height:100%;background:linear-gradient(90deg,var(--pri),var(--ak));width:0;transition:width .25s}
+/* Onglè */
+.tabs{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin:4px 0 16px;border-bottom:1px solid var(--li)}
+.tabs button[data-t]{white-space:nowrap;flex:none;border:none;background:transparent;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--mut);padding:10px 14px;min-height:42px}
+.tabs button[data-t]:hover{color:var(--tx);background:transparent}
+.tabs button[data-t].on{color:var(--pri);border-bottom-color:var(--pri);font-weight:650}
+.tabs .aksyon{display:flex;gap:6px;margin-left:auto;padding-bottom:6px}
+.tabs .aksyon button{min-height:34px;padding:6px 12px;font-size:13px}
+/* KPI */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.kpi .k{background:var(--kat);border:1px solid var(--li);border-radius:var(--r);padding:14px 16px;box-shadow:var(--om);position:relative;overflow:hidden}
+.kpi .k::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pri)}
+.kpi .k.ok::before{background:var(--ok)}.kpi .k.er::before{background:var(--er)}.kpi .k.av::before{background:var(--av)}.kpi .k.ak::before{background:var(--ak)}
+.kpi .l{font-size:12px;color:var(--mut);font-weight:550;text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:24px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+.kpi .s{font-size:12px;color:var(--mut);margin-top:2px}
+.kpi .k.er .v{color:var(--er)}.kpi .k.ok .v{color:var(--ok)}
+/* Tablo */
+.wrap{overflow:auto;border:1px solid var(--li);border-radius:12px;max-height:72vh}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--li2);text-align:right;white-space:nowrap}
+th{background:var(--th);font-weight:600;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;z-index:1}
+th:first-child,td:first-child{text-align:left}
+tbody tr:nth-child(even) td,table tr:nth-child(even) td{background:var(--kat2)}
+th.imp,td.imp{background:var(--imp)!important;font-weight:700}
+th.imp{color:var(--ok)}
+tr.tot td{font-weight:700;border-top:2px solid var(--li);background:var(--th)!important}
+tr.klik{cursor:pointer}tr.klik:hover td{background:var(--pri-t)!important}
+td.ekar{color:var(--er);font-weight:700}
+tr.poko td{background:var(--avb)}tr.poko td:first-child{box-shadow:inset 3px 0 0 var(--av)}
+td.avc{color:var(--av, #b45309);font-weight:700;white-space:nowrap}
+td.ekar::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--er);margin-right:7px;vertical-align:middle}
+td.okc{color:var(--ok);font-weight:600}
+td.okc::before{content:"✓ ";font-weight:700}
+.okc{color:var(--ok)}
+.na{color:var(--mut)}
+.chip{display:inline-block;white-space:nowrap;margin-bottom:2px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:650;vertical-align:middle;margin-left:4px}
+.chip.er{background:var(--erb);color:var(--er)}.chip.ok{background:var(--okb);color:var(--ok)}.chip.av{background:var(--avb);color:var(--av)}
+.err{background:var(--erb);color:var(--er);padding:10px 12px;border-radius:10px;margin-top:10px;white-space:pre-wrap;border:1px solid color-mix(in srgb,var(--er) 25%,transparent)}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.55}
+.kat>h2+.note{margin-top:-4px}
+.kol3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.kol3>*{min-width:0}
+.wrap.lis2{max-height:50vh}
+th.tl,td.tl{text-align:left}
+.spT td.tl{white-space:normal;min-width:110px}
+.spT td{padding-left:8px;padding-right:8px}
+.vid{text-align:center;padding:48px 20px;color:var(--mut)}
+.vid svg{width:44px;height:44px;opacity:.5;margin-bottom:10px}
+/* Fenèt */
+dialog{border:none;border-radius:16px;background:var(--kat);color:var(--tx);max-width:min(1100px,96vw);width:100%;padding:0;box-shadow:var(--om2)}
+dialog::backdrop{background:rgba(10,20,30,.45);backdrop-filter:blur(2px)}
+dialog .tet{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--li)}
+dialog .tet h2{margin:0}
+dialog .ko{padding:16px 18px;max-height:75vh;overflow:auto}
+.mod-ko{padding:18px;max-height:60vh;overflow:auto}
+.mod-ko .lis{margin-top:12px;border:1px solid var(--li);border-radius:10px;max-height:38vh;overflow:auto}
+.mod-ko .lis table{font-size:13px}
+.mod-ko textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--li);border-radius:10px;background:var(--kat);color:var(--tx);margin-top:12px}
+.mod-pye{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--li);background:var(--kat2);border-radius:0 0 16px 16px}
+.mod-ik{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;margin-right:12px;flex:none}
+.mod-ik.ok{background:var(--okb);color:var(--ok)}.mod-ik.av{background:var(--avb);color:var(--av)}.mod-ik.er{background:var(--erb);color:var(--er)}.mod-ik.in{background:var(--pri-t);color:var(--pri)}
+.mod-tet{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--li)}
+.mod-tet h2{margin:0;font-size:16px}
+.mod-tot{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:650}
+#mod{max-width:min(660px,94vw)}
+/* Login */
+#login{max-width:420px;margin:60px auto;padding:28px}
+#login h2{font-size:18px}
+#login form{flex-direction:column;align-items:stretch}
+#login button{margin-top:6px}
+/* Enprime + telefòn */
+@media print{header,.tabs,.noprint,.kpi{display:none!important}body{background:#fff}.kat{border:none;box-shadow:none}.wrap{max-height:none;border:none}}
+@media (max-width:700px){
+  header{padding:10px 14px}.sou{display:none}
+  main{padding:14px 12px 30px}
+  .kat{padding:14px}
+  th,td{padding:7px 9px;font-size:13px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap}.tabs .aksyon{display:none}
+  .kpi{grid-template-columns:repeat(2,1fr);gap:10px}.kpi .v{font-size:19px}
+}
+</style>
+<link rel="stylesheet" href="../assets/teme.css?v=20261216d">
+<script src="../assets/akey.js?v=20261216d"></script>
+<style>
+/* entegrasyon nan Système de transition */
+body:has(#login:not([hidden])) .topbar{display:none}
+#login[hidden]{display:none!important}
+#login .lg-form form{display:block}
+#login .lg-form label{display:block}
+.topbar button{min-height:0}
+main{max-width:1180px}
+.tabs#tabs{margin-top:0}
+.topbar .logo{width:auto;height:auto;background:none;border-radius:0;display:flex;place-items:initial}
+.topbar .moun::before{display:none}
+.topbar .tabs a,.topbar .logo{text-decoration:none}
+.topbar .moun{font-size:inherit;opacity:1}
+.lg-side h2{font-size:28px!important;color:#fff;margin:8px 0 0!important}
+.lg-form h1{font-size:26px!important}
+#btnLogin{color:#fff!important;border:0!important;min-height:46px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topin">
+  <a class="logo" href="../?v=20261216d"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
+  <nav class="tabs"><a href="../?v=20261216d">Épargne</a><a href="../grandon/?v=20261216d">Grandon</a><a href="../kredi/?v=20261216d">Crédit</a><a href="../jounen/?v=20261216d">Journée agent</a><a href="./?v=20261216d" class="on" aria-current="page">Rapprochement</a></nav>
+  <div class="moun"><span class="av" id="mAv"></span><span class="mn"><b id="mNon"></b><small id="mWol"></small></span><button class="ghost" id="btnOut" hidden>Déconnexion</button></div>
+</div></div>
+<span id="envChip" hidden></span><select id="env" hidden><option value="prod">prod</option></select><span id="moun" hidden></span>
+<main>
+  <section id="login" hidden><div class="lg-card">
+    <div class="lg-side"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span>
+      <h2>Système de transition</h2><p>Service Contrôle · Bwat Sekrèm</p>
+      <ul><li>Relevés des comptes épargne, Grandon et crédit</li><li>Transactions de chaque agent, jour par jour</li><li>Rapprochement Supabase · Airtable · déclarations</li><li>Comparaison des soldes avec Airtable</li></ul>
+      <div class="lg-pye">Rapprochement : administrateurs et managers</div></div>
+    <div class="lg-form"><h1>Connexion</h1>
+      <p class="sub">Utilisez le même compte que dans l’application.</p>
+      <form id="fLogin">
+        <label for="lgE">Téléphone (8 chiffres), nom d’utilisateur ou e-mail</label><input id="lgE" name="email" type="text" inputmode="email" required autocomplete="username" placeholder="3700 1234">
+        <label for="lgP">Mot de passe</label><input id="lgP" name="pw" type="password" required autocomplete="current-password">
+        <div style="margin-top:16px"><button id="btnLogin" style="width:100%">Se connecter</button></div>
+      </form>
+      <div id="loginErr"></div>
+    </div></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="kat noprint">
+      <div class="filt">
+        <div class="gwoup">
+          <label>Soti<input type="date" id="deb"></label>
+          <label>Rive<input type="date" id="fen"></label>
+          <div class="chips"><button data-p="jodi">Jodi a</button><button data-p="yè">Yè</button><button data-p="sem">7 jou</button><button data-p="mwa">Mwa sa a</button></div>
+        </div>
+        <div class="gwoup" style="align-items:center">
+          <label>Ajan<select id="ajFilt" title="Montre chif yon sèl ajan nan Rezime, Pa ajan ak Pa jou"><option value="">Tout ajan</option></select></label>
+          <label class="swich"><input type="checkbox" id="gwoupe" checked>A1-/Succu- ansanm ak ajan an</label>
+          <button class="pri" id="chaje">Chaje</button>
+        </div>
+      </div>
+      <div class="prog" id="prog" hidden><div></div></div>
+      <div id="eta" class="note"></div>
+      <div id="erè"></div>
+    </div>
+
+    <div class="tabs noprint" id="tabs">
+      <button data-t="jeneral" class="on">Rezime</button>
+      <button data-t="ajan">Pa ajan</button>
+      <button data-t="jou">Pa jou</button>
+      <button data-t="kont">Balans kont</button>
+      <button data-t="sispe">Erè sezi</button>
+      <button data-t="sync">⇄ Synchro</button>
+      <button data-t="skont">⟳ Kont</button>
+      <button data-t="rapo">📋 Rapò ajan</button>
+      <button data-t="jounal">🧾 Jounal ajan</button>
+      <button data-t="koresp">Ajan</button>
+      <span class="aksyon"><button id="csv">⤓ CSV</button><button id="enprime">⎙ Enprime</button></span>
+    </div>
+    <div id="vi"></div>
+  </section>
+</main>
+
+<dialog id="mod"><div class="mod-tet"><span class="mod-ik in" id="modIk">i</span><h2 id="modT"></h2></div>
+  <div class="mod-ko"><div id="modM"></div><div id="modD"></div><textarea id="modTx" hidden></textarea><div id="modE" class="err" hidden></div></div>
+  <div class="mod-pye"><button id="modAn">Anile</button><button class="pri" id="modOk">OK</button></div></dialog>
+<dialog id="dlg"><div class="tet"><h2 id="dlgT"></h2><button id="dlgF">Fèmen</button></div><div class="ko" id="dlgK"></div></dialog>
+
+<script>
+(function () {
+  const ENV = {
+    tes:  { url: "https://riutfmqffpffniutbhue.supabase.co", key: "sb_publishable_p8aTqDgmHm7XvpkEjk7LiQ_X5QgwbfZ" },
+    prod: { url: "https://fdsuyqbscrnityotpmbc.supabase.co", key: "sb_publishable_a6JkadFn9ctIdCw7kBTPPw_7guHvavF" },
+  };
+  // Rubrik yo, nan lòd finans
+  const RUB = [
+    ["depot", "Depo"], ["retrait", "Retrè"], ["grandon", "Grandon (net)"], ["inscription", "Inscription"],
+    ["renouvellement", "Renouvellement"], ["nouveau_carnet", "Nouveau Carnet (kanè pèdi)"], ["frais_service", "Nouveau Frais (frè sèvis prepeye)"], ["frais_auto", "Frais Auto (ansyen kont)"],
+    ["frais", "Lòt frè"], ["virement", "Virement"], ["retour", "Retour"], ["credit", "Kredi"], ["konfyans", "Kredi Konfyans"],
+    ["electromenager", "Kredi Electromenager"], ["debloke", "Kredi Debloke"], ["fdk", "FDK-Konfyans (Fonds Garantie Konfyans)"],
+    ["nouveau_fdg", "Nouveau Fonds Garantie (kont FDG-, depi jan. 2026)"], ["fonds_garantie", "Fonds Garantie (ansyen, sou kont A-BSI)"], ["monnaie", "Monnaie"], ["remise", "Remise"], ["dossier", "Dossier"], ["penalites", "Penalites"],
+    ["solde", "Soldes cumulés"], ["versement", "Versements cumulés"],
+  ];
+  const RUB_L = Object.fromEntries(RUB);
+  // Rubrik Supabase konnen (lòt yo pa sou app la : nou pa konpare yo ak Supabase)
+  const RUB_SB = new Set(["depot", "retrait", "grandon", "inscription", "nouveau_carnet", "frais_service", "frais_auto", "frais", "virement", "monnaie", "remise", "solde", "versement", "credit", "konfyans", "penalites"]);
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nf = (v) => (v === null || v === undefined ? "—" : Math.round(v).toLocaleString("fr-FR").replace(/ /g, " "));
+  // Synchro: 15 tranzaksyon pa apèl, pou chak apèl rete byen anba limit 150 s fonksyon an (Erè 504).
+  const PAKE = 15;
+  const mesajEre = (e) => /\b504\b/.test(String(e?.message || e)) ? "Erè 504 : sèvè a pran twòp tan. Sa ki te pase yo anrejistre deja : rechaje paj la, epi peze ankò pou sa ki rete yo." : String(e?.message || e);
+  const fd = (s) => (s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "");
+  const jouAyiti = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port-au-Prince" }).format(new Date());
+  const addJ = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const jouLis = (a, b) => { const o = []; for (let d = a; d <= b; d = addJ(d, 1)) o.push(d); return o; };
+  const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 -]/g, " ").replace(/\s+/g, " ").trim();
+  // Menm règ ak aplikasyon an : telefòn 8 chif → 509XXXXXXXX@ajan.grandon.invalid ; imèl la rete jan l ye
+  const telefon8 = (t) => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 11 && d.startsWith("509")) d = d.slice(3); return /^\d{8}$/.test(d) ? d : null; };
+  const idanEmail = (ident) => { const s = String(ident || "").trim(); if (s.includes("@")) return /^[^@\s]+@[^@\s]+$/.test(s) ? s.toLowerCase() : null; const t = telefon8(s); if (t) return `509${t}@ajan.grandon.invalid`; return /^[A-Za-z][A-Za-z0-9._-]*$/.test(s) ? `${s.toLowerCase()}@comptes.bwatsekrem.com` : null; };
+  const prefiks = (s) => String(s ?? "").trim().replace(/^(a1|succu)\s*-\s*/i, "").trim();
+
+  let envK = "prod"; // vèsyon pwodiksyon : baz pwodiksyon sèlman
+  $("env").value = envK;
+  let sb = null, sess = null;
+  const st = { done: null, imp: {}, err: [], tab: "jeneral", rubAjan: "depot", ajanSel: null, sekEkar: false, alias: {} };
+
+  function kreyeKlyan() {
+    sb = supabase.createClient(ENV[envK].url, ENV[envK].key); // menm sesyon ak rès Système de transition
+    $("envChip").textContent = envK === "prod" ? "PWODIKSYON" : "TÈS";
+    $("envChip").className = "env " + (envK === "prod" ? "prod" : "tes");
+  }
+  // Sonje dènye chaj la (Chrome ka rechaje paj la lè w soti nan onglè a) : sessionStorage, pou baz sa a sèlman
+  const KLE_SOVE = () => "rapw_eta_" + envK;
+  function sove() {
+    try { sessionStorage.setItem(KLE_SOVE(), JSON.stringify({ deb: $("deb").value, fen: $("fen").value, gwoupe: $("gwoupe").checked,
+      done: st.done, imp: st.imp, err: st.err, tab: st.tab, rubAjan: st.rubAjan, sekEkar: st.sekEkar, ajanSel: st.ajanSel, alias: st.alias, lè: Date.now() })); } catch (_) {}
+  }
+  function restore() {
+    try {
+      const x = JSON.parse(sessionStorage.getItem(KLE_SOVE()) || "null");
+      if (!x || Date.now() - x.lè > 12 * 3600e3) return false;
+      $("deb").value = x.deb; $("fen").value = x.fen; $("gwoupe").checked = x.gwoupe !== false;
+      st.done = x.done; st.imp = x.imp || {}; st.err = x.err || []; st.tab = x.tab || "jeneral"; st.rubAjan = x.rubAjan || "depot"; st.sekEkar = !!x.sekEkar; st.ajanSel = x.ajanSel || null; st.alias = x.alias || {};
+      $("eta").textContent = st.done ? `Chaje : ${fd(x.deb)} → ${fd(x.fen)} (sonje depi ${new Date(x.lè).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · klike « Chaje » pou mete l ajou)` : "";
+      return true;
+    } catch (_) { return false; }
+  }
+  async function kòmanse() {
+    kreyeKlyan();
+    const { data } = await sb.auth.getSession();
+    sess = data.session;
+    afiche();
+    if (sess && restore()) rann();
+  }
+  function afiche() {
+    $("login").hidden = !!sess; $("app").hidden = !sess; $("btnOut").hidden = !sess;
+    if (sess && window.scAkey) scAkey(sb);
+    $("moun").textContent = sess ? (sess.user.email || "").replace(/^509(\d{8})@ajan\.grandon\.invalid$/, "$1") : "";
+  }
+  $("env").onchange = async () => {
+    envK = $("env").value;
+    try { localStorage.setItem("rapw_env", envK); } catch (_) {}
+    st.done = null; st.imp = {}; st.tab = "jeneral"; $("vi").innerHTML = ""; RA.lis = null; RA.det = null; RA.detK = null; RA.msg = "";
+    await kòmanse();
+  };
+  $("fLogin").onsubmit = async (e) => {
+    e.preventDefault();
+    $("loginErr").innerHTML = "";
+    const f = e.target;
+    const email = idanEmail(f.email.value);
+    if (!email) { $("loginErr").innerHTML = `<div class="err">Tape 8 chif telefòn ou (oswa imèl ou si w se administratè).</div>`; return; }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: f.pw.value });
+    if (error) { $("loginErr").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+    sess = data.session; afiche();
+    if (restore()) rann();
+  };
+  $("btnOut").onclick = async () => { await sb.auth.signOut(); sess = null; afiche(); };
+
+  // Peryòd
+  const jodi = jouAyiti();
+  $("deb").value = addJ(jodi, -1); $("fen").value = addJ(jodi, -1);
+  document.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => {
+    const p = b.dataset.p, t = jouAyiti();
+    if (p === "jodi") { $("deb").value = t; $("fen").value = t; }
+    if (p === "yè") { $("deb").value = addJ(t, -1); $("fen").value = addJ(t, -1); }
+    if (p === "sem") { $("deb").value = addJ(t, -6); $("fen").value = t; }
+    if (p === "mwa") { $("deb").value = t.slice(0, 8) + "01"; $("fen").value = t; }
+  }));
+
+  async function fn(body) {
+    const { data: s } = await sb.auth.getSession();
+    if (!s.session) throw new Error("Sesyon an fini : konekte ankò");
+    const r = await fetch(ENV[envK].url + "/functions/v1/rapwochman-bso", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.session.access_token, apikey: ENV[envK].key },
+      body: JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({ error: "Repons envalid (" + r.status + ")" }));
+    if (!r.ok || j.error) throw new Error(j.error || "Erè " + r.status);
+    return j;
+  }
+  async function fnReseye(body, n = 3) {
+    for (let i = 0; ; i++) {
+      try { return await fn(body); } catch (e) {
+        if (i >= n - 1 || /Aksè|konekte|Sekrè/.test(e.message)) throw e;
+        await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      }
+    }
+  }
+
+  $("chaje").onclick = async () => {
+    const deb = $("deb").value, fen = $("fen").value;
+    if (!deb || !fen || fen < deb) return mesaj("Peryòd la pa bon", "Dat «Rive» a dwe apre oswa menm jou ak dat «Soti» a.");
+    const jous = jouLis(deb, fen);
+    if (jous.length > 31) return mesaj("Peryòd la twò long", "Ou ka chaje maksimòm <b>31 jou</b> alafwa.");
+    $("chaje").disabled = true; $("erè").innerHTML = ""; st.err = [];
+    const pb = $("prog"); pb.hidden = false; pb.firstElementChild.style.width = "0";
+    try {
+      $("eta").textContent = "Supabase…";
+      const { data, error } = await sb.rpc("rapw_sentez", { p_deb: deb, p_fen: fen });
+      if (error) throw new Error(error.message);
+      st.done = data; st.imp = {};
+      { const al = await sb.rpc("rapw_alias"); st.alias = al.error ? {} : al.data || {}; }
+      let fèt = 0;
+      for (const j of jous) {
+        $("eta").textContent = `Airtable ${fd(j)} (${fèt + 1}/${jous.length})…`;
+        try { st.imp[j] = await fnReseye({ aksyon: "sentez", jou: j }); }
+        catch (e) { st.err.push(`${fd(j)} : ${e.message}`); if (/Aksè|konekte|Sekrè/.test(e.message)) break; }
+        fèt++; pb.firstElementChild.style.width = Math.round((fèt / jous.length) * 100) + "%";
+      }
+      $("eta").textContent = `Chaje : ${fd(deb)} → ${fd(fen)} · ${jous.length} jou`;
+    } catch (e) { st.err.push(e.message); $("eta").textContent = ""; }
+    $("erè").innerHTML = st.err.length ? `<div class="err">${esc(st.err.join("\n"))}</div>` : "";
+    sove();
+    $("chaje").disabled = false; setTimeout(() => (pb.hidden = true), 600);
+    rann();
+  };
+
+  // ---------- Kalkil ----------
+  // Non Airtable diferan pou menm moun (ex. « Barbara Rock » / « Barbara ») → rapw_alias
+  const aliasDe = (n) => { const t = String(n ?? "").trim(); return st.alias?.[t] || t; };
+  function kleKolekte(nomAt) { const n = aliasDe(nomAt); return $("gwoupe").checked ? prefiks(n) : n; }
+  // Itilizatè Supabase → kle kolektè (non Airtable)
+  function mapAjan(kles) {
+    const m = {}, D = st.done;
+    const man = {};
+    for (const x of D.map || []) man[x.u] = kleKolekte(x.a);
+    const kn = kles.map((k) => ({ k, w: norm(k).split(" ").filter(Boolean) }));
+    for (const a of D.ajan || []) {
+      if (man[a.u]) { m[a.u] = man[a.u]; continue; }
+      const w = new Set(norm(a.non).split(" "));
+      const bon = kn.filter((x) => x.w.length && x.w.every((t) => w.has(t))).sort((p, q) => q.w.length - p.w.length)[0];
+      m[a.u] = bon ? bon.k : a.non || a.u.slice(0, 8);
+    }
+    return m;
+  }
+  function kalkile() {
+    const D = st.done; if (!D) return null;
+    const atant = true;
+    // A[jou][kolektè][rub] = {s, sa, i, ni, d}
+    const A = {};
+    const cel = (j, k, r) => (((A[j] = A[j] || {})[k] = A[j][k] || {})[r] = A[j][k][r] || { s: 0, sa: 0, ns: 0, i: 0, ni: 0, d: 0, nd: 0, x: 0, nx: 0, xs: 0 });
+    const kles = new Set();
+    for (const [j, x] of Object.entries(st.imp)) {
+      for (const k of Object.keys(x.imp || {})) kles.add(kleKolekte(k));
+      for (const k of Object.keys(x.dec || {})) kles.add(kleKolekte(k));
+    }
+    const um = mapAjan([...kles]);
+    const sbKolekte = new Set();
+    for (const t of D.tx || []) {
+      const k = um[t.u] || "(san ajan)"; sbKolekte.add(k);
+      const c = cel(t.j, k, t.r);
+      if (t.s === "pending") { c.sa += t.m; if (atant) c.ns += t.n; }
+      else { c.s += t.m; c.ns += t.n; }
+    }
+    const meta = {};
+    for (const [j, x] of Object.entries(st.imp)) {
+      for (const [kA, rubs] of Object.entries(x.imp || {})) {
+        const k = kleKolekte(kA);
+        for (const [r, v] of Object.entries(rubs)) { const c = cel(j, k, r); c.i += v.m; c.ni += v.n; }
+        for (const [r, v] of Object.entries((x.imp_doub || {})[kA] || {})) { const c = cel(j, k, r); c.x += v.m; c.nx += v.n; c.xs += v.ms || 0; }
+        const mm = ((meta[j] = meta[j] || {})[k] = meta[j][k] || { non: new Set(), err: 0, rapo: 0, cash: 0, encaisse: 0, doublon: 0 });
+        mm.non.add(kA); mm.err += (x.imp_erronees || {})[kA] || 0;
+      }
+      for (const [kA, rubs] of Object.entries(x.dec || {})) {
+        const k = kleKolekte(kA);
+        const mm = ((meta[j] = meta[j] || {})[k] = meta[j][k] || { non: new Set(), err: 0, rapo: 0, cash: 0, encaisse: 0, doublon: 0 });
+        mm.non.add(kA); mm.rapo += rubs._rapo || 0; mm.cash += rubs._cash || 0; mm.encaisse += rubs._encaisse || 0; mm.doublon += rubs._doublon || 0;
+        for (const [r, v] of Object.entries(rubs)) if (!r.startsWith("_")) { const c = cel(j, k, r); c.d += v; c.nd++; }
+      }
+    }
+    return { A, meta, um, sbKolekte, atant, jous: Object.keys(st.imp).sort() };
+  }
+  // Data Importe = Supabase valide + Supabase an atant + Importation Globale ; se li ki konpare ak Declaration Agent
+  const imp = (c) => c.s + c.sa + c.i;
+  const doub = (c) => !!c.x; // liy Importation ki deja sou app la (menm kont + rubrik + montan, menm jou)
+  function sòm(list) {
+    const o = { s: 0, sa: 0, ns: 0, i: 0, ni: 0, d: 0, nd: 0, x: 0, nx: 0, xs: 0 };
+    for (const c of list) if (c) for (const k in o) o[k] += c[k] || 0;
+    return o;
+  }
+
+  // ---------- Afichaj ----------
+  function ekarCel(a, b) {
+    const d = Math.round(a - b);
+    return d === 0 ? `<td class="okc">0</td>` : `<td class="ekar">${d > 0 ? "+" : ""}${nf(d)}</td>`;
+  }
+  // ===== Onglè « Rapò ajan » : kont epay + kredi pa ajan + Grandon (3 ajan Grandon yo), Airtable ↔ Supabase, anrejistre chak jou (rapo_ajan_jou) =====
+  const KAT_L = { epargne: "Epay", credit: "Kredi", grandon: "Grandon" };
+  const ncT = (o) => (o.nc && o.nc !== o.kod ? o.nc : o.nc ? "= " : "—");
+  const RA = { lis: null, jou: null, det: null, detK: null, detF: "tout", msg: "" };
+  const TIP_RA = { ekar: ["Balans diferan", "er"], pa_sb: ["Pa sou Supabase", "er"], pa_at: ["Pa sou Airtable", "er"], doub: ["Doub", "av"], negatif: ["Negatif", "er"], ajan_diferan: ["Ajan diferan", "av"] };
+  async function chajeRapo() {
+    const deb = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
+    const { data, error } = await sb.from("rapo_ajan_jou").select("jou, ajan, kat, rezime, kalkile_le, sous").gte("jou", deb).order("jou", { ascending: false });
+    if (error) throw new Error(error.message);
+    RA.lis = data || [];
+    const jj = [...new Set(RA.lis.map((x) => x.jou))];
+    if (!RA.jou || !jj.includes(RA.jou)) RA.jou = jj[0] || null;
+  }
+  async function kalkileRapo() {
+    const b = $("raGo"); if (b) b.disabled = true;
+    RA.msg = `<div class="note">Ap kalkile rapò a (li tout kont Airtable ak Supabase yo : 15-40 segonn)…</div>`; if ($("raMsg")) $("raMsg").innerHTML = RA.msg;
+    try {
+      const { data: s } = await sb.auth.getSession();
+      if (!s.session) throw new Error("Sesyon an fini : konekte ankò");
+      const r = await fetch(ENV[envK].url + "/functions/v1/rapo-ajan", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.session.access_token, apikey: ENV[envK].key },
+        body: JSON.stringify({ aksyon: "kalkile" }),
+      });
+      const j = await r.json().catch(() => ({ error: "Repons envalid (" + r.status + ")" }));
+      if (!r.ok || j.error) throw new Error(j.error || "Erè " + r.status);
+      RA.jou = j.jou; RA.det = null; await chajeRapo();
+      RA.msg = `<div class="note"><span class="chip ok">Fini</span> Rapò ${fd(j.jou)} anrejistre (${j.dire_s} s).</div>`;
+    } catch (e) { RA.msg = `<div class="err">${esc(e.message)}</div>`; }
+    vRapo();
+  }
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "—");
+  function vRapo() {
+    if (!RA.lis) {
+      $("vi").innerHTML = `<div class="kat"><div class="note">Ap chaje…</div></div>`;
+      chajeRapo().then(vRapo, (e) => ($("vi").innerHTML = `<div class="kat"><div class="err">${esc(e.message)}</div></div>`));
+      return;
+    }
+    const jj = [...new Set(RA.lis.map((x) => x.jou))];
+    let h = `<div class="kat"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>Rapò pa ajan · Airtable ↔ Supabase</h2>
+      <div class="row noprint" style="gap:8px">${jj.length ? `<label>Jou <select id="raJou">${jj.map((j) => `<option value="${j}" ${j === RA.jou ? "selected" : ""}>${fd(j)}</option>`).join("")}</select></label>` : ""}
+      <button class="pri" id="raGo">Kalkile kounye a</button></div></div>
+      ${RA.jou ? `<div class="row noprint" style="gap:8px;flex-wrap:wrap;margin:6px 0 10px"><button id="raPr">⎙ Enprime rapò jeneral</button>
+        <select id="raFichA" aria-label="Ajan"><option value="">Tout ajan yo (yon paj pa ajan)</option>${[...new Set(RA.lis.filter((x) => x.jou === RA.jou).map((x) => x.ajan))].map((a) => `<option>${esc(a)}</option>`).join("")}</select>
+        <button id="raFich">⎙ Enprime fich ajan</button></div>` : ""}
+      <div class="note">Pou chak ajan, epay ak kredi (ak Grandon pou 3 ajan Grandon yo) : (1) kantite kont sou Airtable ak sou Supabase, (2) lajan sou kont yo nan de bò yo, (3) kont ki bon ak kont ki gen iregilarite pou korije.
+      Rapò a kalkile otomatikman <b>chak swa a 8:37 PM</b> (apre jounen travay la) epi li anrejistre : chwazi yon jou pou wè l, konpare ak jou anvan yo pou wè amelyorasyon an.
+      <b>Lajan Supabase</b> = balans Supabase korije pou tranzaksyon Kès valide ki poko rive nan Airtable. Kont Airtable ki pa sou Supabase ak balans 0 (ansyen kont vid) pa konte kòm iregilarite.
+      Nan lis detay yo, kolòn <b>Kont Supabase</b> bay nimewo kont lan sou Supabase (« = » si se menm nimewo ak Airtable).</div>
+      <div id="raMsg">${RA.msg}</div></div>`;
+    if (!RA.jou) { $("vi").innerHTML = h + `<div class="kat vid"><div><b>Poko gen rapò.</b> Klike « Kalkile kounye a ».</div></div>`; bRapo(); return; }
+    const jou = RA.lis.filter((x) => x.jou === RA.jou);
+    const pre = jj[jj.indexOf(RA.jou) + 1];
+    const P = {}; for (const x of RA.lis.filter((x) => x.jou === pre)) P[x.kat + "|" + x.ajan] = x.rezime;
+    const kalk = jou[0]?.kalkile_le ? new Date(jou[0].kalkile_le).toLocaleString("fr-FR") : "";
+    // KPI
+    const T = { bon: 0, ir: 0, ek: 0, ekKont: 0 };
+    for (const x of jou) { T.bon += x.rezime.n_bon; T.ir += x.rezime.n_iregilye; T.ek += Math.abs(x.rezime.ekar_lajan); }
+    const Tp = { ir: 0 }; for (const k in P) Tp.ir += P[k].n_iregilye;
+    h += `<div class="kpi">
+      <div class="k ${T.ir ? "er" : "ok"}"><div class="l">Kont ki gen iregilarite</div><div class="v">${nf(T.ir)}</div><div class="s">${pre ? `${T.ir - Tp.ir <= 0 ? "▼" : "▲"} ${nf(Math.abs(T.ir - Tp.ir))} pa rapò ak ${fd(pre)}` : "Premye rapò"}</div></div>
+      <div class="k ok"><div class="l">Kont ki bon</div><div class="v">${nf(T.bon)}</div><div class="s">${pct(T.bon, T.bon + T.ir)} tout kont yo</div></div>
+      <div class="k ${T.ek ? "av" : "ok"}"><div class="l">Ekar lajan (valè absoli)</div><div class="v">${nf(T.ek)}</div><div class="s">Airtable − Supabase, tout ajan</div></div>
+      <div class="k ak"><div class="l">Kalkile</div><div class="v" style="font-size:16px">${esc(kalk)}</div><div class="s">${jou[0]?.sous === "cron" ? "Otomatik" : "Alamen"}</div></div></div>`;
+    for (const [kat, tit] of [["epargne", "Epay"], ["credit", "Kredi (balans ki rete)"], ["grandon", "Grandon"]]) {
+      if (kat === "grandon" && !jou.some((x) => x.kat === kat)) continue;
+      const L = jou.filter((x) => x.kat === kat);
+      const S = { at: 0, sb: 0, lat: 0, lsb: 0, bon: 0, ir: 0, vid: 0 };
+      h += `<div class="kat"><h2>${tit}</h2><div class="wrap"><table><tr><th style="text-align:left">Ajan</th><th>Kont Airtable</th><th>Kont Supabase</th><th>Kantite egal ?</th>
+        <th>Lajan Airtable</th><th>Lajan Supabase</th><th>Ekar</th><th>Kont bon</th><th>Kont iregilye</th><th>Chanjman</th><th style="text-align:left">Kalite iregilarite</th><th class="noprint"></th></tr>`;
+      for (const x of L) {
+        const z = x.rezime, p = P[kat + "|" + x.ajan];
+        S.at += z.kont_at; S.sb += z.kont_sb; S.lat += z.lajan_at; S.lsb += z.lajan_sb; S.bon += z.n_bon; S.ir += z.n_iregilye; S.vid += z.kont_at_vid;
+        const d = p ? z.n_iregilye - p.n_iregilye : null;
+        h += `<tr><td style="text-align:left"><b>${esc(x.ajan)}</b></td><td>${nf(z.kont_at)}${z.kont_at_vid ? `<div class="mut" style="font-size:11px">+${nf(z.kont_at_vid)} vid</div>` : ""}</td><td>${nf(z.kont_sb)}</td>
+          <td>${z.kont_at === z.kont_sb ? '<span class="chip ok">Wi</span>' : `<span class="chip er">Non (${z.kont_at - z.kont_sb > 0 ? "+" : ""}${z.kont_at - z.kont_sb})</span>`}</td>
+          <td>${nf(z.lajan_at)}</td><td>${nf(z.lajan_sb)}${z.n_pa_voye ? `<div class="mut" style="font-size:11px">${z.n_pa_voye} tranz. poko voye</div>` : ""}</td>
+          ${Math.round(z.ekar_lajan) === 0 ? '<td class="okc">0</td>' : `<td class="ekar">${z.ekar_lajan > 0 ? "+" : ""}${nf(z.ekar_lajan)}</td>`}
+          <td class="okc">${nf(z.n_bon)} <span class="mut" style="font-size:11px">${pct(z.n_bon, z.n_bon + z.n_iregilye)}</span></td><td class="${z.n_iregilye ? "ekar" : "okc"}">${nf(z.n_iregilye)}</td>
+          <td>${d === null ? "—" : d === 0 ? "=" : `<span class="chip ${d < 0 ? "ok" : "er"}">${d < 0 ? "▼" : "▲"} ${Math.abs(d)}</span>`}</td>
+          <td style="text-align:left">${Object.entries(z.tip || {}).filter(([, n]) => n).map(([t, n]) => `<span class="chip ${TIP_RA[t]?.[1] || "av"}">${esc(TIP_RA[t]?.[0] || t)} ${n}</span>`).join(" ")}</td>
+          <td class="noprint">${z.n_iregilye ? `<button data-rad="${esc(kat + "|" + x.ajan)}">Detay</button>` : ""}</td></tr>`;
+      }
+      h += `<tr style="font-weight:650"><td style="text-align:left">Total</td><td>${nf(S.at)}</td><td>${nf(S.sb)}</td><td>${S.at === S.sb ? '<span class="chip ok">Wi</span>' : `<span class="chip er">Non</span>`}</td><td>${nf(S.lat)}</td><td>${nf(S.lsb)}</td>
+        ${Math.round(S.lat - S.lsb) === 0 ? '<td class="okc">0</td>' : `<td class="ekar">${S.lat - S.lsb > 0 ? "+" : ""}${nf(S.lat - S.lsb)}</td>`}<td class="okc">${nf(S.bon)}</td><td class="${S.ir ? "ekar" : "okc"}">${nf(S.ir)}</td><td></td><td></td><td class="noprint"></td></tr></table></div></div>`;
+    }
+    // Detay yon ajan
+    if (RA.detK && RA.det) {
+      const [kat, aj] = RA.detK.split("|");
+      const F = ["tout", ...Object.keys(TIP_RA)];
+      const lis = RA.det.filter((o) => RA.detF === "tout" || o.tip.includes(RA.detF));
+      h += `<div class="kat" id="raDet"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2>${esc(aj)} · ${KAT_L[kat] || kat} · kont pou korije (${RA.det.length})</h2>
+        <div class="row noprint" style="gap:6px"><button id="raPrD">⎙ Enprime</button><button id="raCsv">⤓ CSV</button><button id="raFem">Fèmen</button></div></div>
+        <div class="chips noprint" style="margin:8px 0">${F.map((t) => `<button data-raf="${t}" ${RA.detF === t ? 'style="background:var(--kat);color:var(--tx);box-shadow:var(--om)"' : ""}>${t === "tout" ? "Tout" : TIP_RA[t][0]} (${t === "tout" ? RA.det.length : RA.det.filter((o) => o.tip.includes(t)).length})</button>`).join("")}</div>
+        <div class="wrap"><table><tr><th>Kont Airtable</th><th>Kont Supabase</th><th style="text-align:left">Kliyan</th><th style="text-align:left">Pwoblèm</th><th>Airtable</th><th>Supabase</th><th>Ekar</th><th>Poko voye</th><th style="text-align:left">Ajan (Airtable / Supabase)</th></tr>
+        ${lis.map((o) => `<tr><td>${esc(o.kod)}</td><td>${esc(ncT(o))}</td><td style="text-align:left">${esc(o.non)}</td><td style="text-align:left">${o.tip.map((t) => `<span class="chip ${TIP_RA[t]?.[1] || "av"}">${esc(TIP_RA[t]?.[0] || t)}</span>`).join(" ")}${o.n_at > 1 ? ` <span class="mut">${o.n_at}× Airtable</span>` : ""}${o.n_sb > 1 ? ` <span class="mut">${o.n_sb}× Supabase</span>` : ""}</td>
+          <td>${nf(o.at)}</td><td>${nf(o.sb)}</td>${o.ekar == null ? "<td>—</td>" : Math.round(o.ekar) === 0 ? '<td class="okc">0</td>' : `<td class="ekar">${o.ekar > 0 ? "+" : ""}${nf(o.ekar)}</td>`}
+          <td>${o.pa_voye ? nf(o.pa_voye) : ""}</td><td style="text-align:left">${esc(o.ajan_at || "—")} / ${esc(o.ajan_sb || "—")}</td></tr>`).join("")}</table></div>
+        ${RA.det.length >= 600 ? `<div class="note">Lis la limite a 600 kont.</div>` : ""}</div>`;
+    }
+    // Evolisyon
+    const jv = jj.slice(0, 14).reverse();
+    if (jv.length > 1) {
+      h += `<div class="kat"><h2>Evolisyon · kont iregilye pa jou</h2><div class="note">Chak kolòn se rapò yon jou. Chif la dwe bese de jou an jou pandan ekip la ap korije.</div>
+        <div class="wrap"><table><tr><th style="text-align:left">Ajan</th><th style="text-align:left">Kategori</th>${jv.map((j) => `<th>${fd(j).slice(0, 5)}</th>`).join("")}</tr>`;
+      const kle = [...new Set(RA.lis.map((x) => x.kat + "|" + x.ajan))].sort();
+      for (const k of kle) {
+        const [kat, aj] = k.split("|");
+        h += `<tr><td style="text-align:left">${esc(aj)}</td><td style="text-align:left">${KAT_L[kat] || kat}</td>${jv.map((j) => { const x = RA.lis.find((y) => y.jou === j && y.kat === kat && y.ajan === aj); return `<td${j === RA.jou ? ' style="font-weight:700"' : ""}>${x ? nf(x.rezime.n_iregilye) : "—"}</td>`; }).join("")}</tr>`;
+      }
+      h += `<tr style="font-weight:650"><td style="text-align:left">Total</td><td></td>${jv.map((j) => `<td>${nf(RA.lis.filter((y) => y.jou === j).reduce((a, y) => a + y.rezime.n_iregilye, 0))}</td>`).join("")}</tr></table></div></div>`;
+    }
+    $("vi").innerHTML = h;
+    bRapo();
+  }
+  // ---- Enprime (rapò jeneral, fich pa ajan, lis detay) : dokiman apa nan yon iframe, A4 peyizaj
+  const tipT = (t) => TIP_RA[t]?.[0] || t;
+  function enprimeDok(tit, kò) {
+    const css = `@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:11px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0}
+      h1{font-size:17px;margin:0 0 2px}h2{font-size:13px;margin:12px 0 5px}.sub{color:#555;margin-bottom:8px}
+      table{border-collapse:collapse;width:100%;margin-bottom:6px;font-size:11px}th,td{border:1px solid #bbb;padding:3px 5px;text-align:right;vertical-align:top}
+      th{background:#eef1f5;font-weight:650;font-size:10px}td.l,th.l{text-align:left}tr.tot td{font-weight:700;background:#f6f7f9}
+      .er{color:#b42318;font-weight:650}.ok{color:#0f7a46;font-weight:650}.paj{break-before:page}.paj:first-child{break-before:auto}
+      .rez{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 8px}.rez div{border:1px solid #ccc;border-radius:6px;padding:5px 9px}.rez b{font-size:14px;display:block}
+      .sig{display:flex;gap:40px;margin-top:22px}.sig div{flex:1;border-top:1px solid #333;padding-top:3px;color:#444}
+      .nòt{color:#555;font-size:10px;margin-top:6px}tr{break-inside:avoid}thead{display:table-header-group}`;
+    let f = document.getElementById("raIfr"); if (f) f.remove();
+    f = document.createElement("iframe"); f.id = "raIfr"; f.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0";
+    document.body.appendChild(f);
+    const d = f.contentDocument;
+    d.open(); d.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(tit)}</title><style>${css}</style></head><body>${kò}</body></html>`); d.close();
+    setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 250);
+  }
+  const ekP = (v) => (v == null ? "—" : Math.round(v) === 0 ? '<span class="ok">0</span>' : `<span class="er">${v > 0 ? "+" : ""}${nf(v)}</span>`);
+  function tabRezP(L, P, kat) {
+    let h = `<table><thead><tr><th class="l">Ajan</th><th>Kont Airtable</th><th>Kont Supabase</th><th>Egal ?</th><th>Lajan Airtable</th><th>Lajan Supabase</th><th>Ekar</th><th>Kont bon</th><th>Kont iregilye</th><th>Chanjman</th><th class="l">Kalite iregilarite</th></tr></thead>`;
+    const S = { at: 0, sb: 0, lat: 0, lsb: 0, bon: 0, ir: 0 };
+    for (const x of L) {
+      const z = x.rezime, p = P[kat + "|" + x.ajan], d = p ? z.n_iregilye - p.n_iregilye : null;
+      S.at += z.kont_at; S.sb += z.kont_sb; S.lat += z.lajan_at; S.lsb += z.lajan_sb; S.bon += z.n_bon; S.ir += z.n_iregilye;
+      h += `<tr><td class="l"><b>${esc(x.ajan)}</b></td><td>${nf(z.kont_at)}${z.kont_at_vid ? ` <span style="color:#777">(+${nf(z.kont_at_vid)} vid)</span>` : ""}</td><td>${nf(z.kont_sb)}</td>
+        <td>${z.kont_at === z.kont_sb ? '<span class="ok">Wi</span>' : `<span class="er">Non (${z.kont_at - z.kont_sb > 0 ? "+" : ""}${z.kont_at - z.kont_sb})</span>`}</td>
+        <td>${nf(z.lajan_at)}</td><td>${nf(z.lajan_sb)}</td><td>${ekP(z.ekar_lajan)}</td><td class="ok">${nf(z.n_bon)} (${pct(z.n_bon, z.n_bon + z.n_iregilye)})</td>
+        <td class="${z.n_iregilye ? "er" : "ok"}">${nf(z.n_iregilye)}</td><td>${d === null ? "—" : d === 0 ? "=" : `${d < 0 ? "▼" : "▲"} ${Math.abs(d)}`}</td>
+        <td class="l">${Object.entries(z.tip || {}).filter(([, n]) => n).map(([t, n]) => `${esc(tipT(t))} ${n}`).join(" · ")}</td></tr>`;
+    }
+    return h + `<tr class="tot"><td class="l">Total</td><td>${nf(S.at)}</td><td>${nf(S.sb)}</td><td>${S.at === S.sb ? "Wi" : "Non"}</td><td>${nf(S.lat)}</td><td>${nf(S.lsb)}</td><td>${ekP(S.lat - S.lsb)}</td><td>${nf(S.bon)}</td><td>${nf(S.ir)}</td><td></td><td></td></tr></table>`;
+  }
+  function tabIregP(lis, kolKorije) {
+    return `<table><thead><tr><th class="l">#</th><th class="l">Kont Airtable</th><th class="l">Kont Supabase</th><th class="l">Kliyan</th><th class="l">Pwoblèm</th><th>Airtable</th><th>Supabase</th><th>Ekar</th><th>Poko voye</th>${kolKorije ? '<th style="width:55px">Korije ✓</th><th class="l" style="width:22%">Nòt</th>' : '<th class="l">Ajan AT / SB</th>'}</tr></thead>
+      ${lis.map((o, i) => `<tr><td class="l">${i + 1}</td><td class="l">${esc(o.kod)}</td><td class="l">${esc(ncT(o))}</td><td class="l">${esc(o.non)}</td><td class="l">${o.tip.map(tipT).join(" + ")}${o.n_at > 1 ? ` (${o.n_at}× AT)` : ""}${o.n_sb > 1 ? ` (${o.n_sb}× SB)` : ""}</td>
+        <td>${nf(o.at)}</td><td>${nf(o.sb)}</td><td>${ekP(o.ekar)}</td><td>${o.pa_voye ? nf(o.pa_voye) : ""}</td>${kolKorije ? "<td></td><td></td>" : `<td class="l">${esc(o.ajan_at || "—")} / ${esc(o.ajan_sb || "—")}</td>`}</tr>`).join("")}</table>`;
+  }
+  const antetP = (tit, jou) => `<h1>${esc(tit)}</h1><div class="sub">Rapò ${fd(jou)} · kalkile ${esc(new Date((RA.lis.find((x) => x.jou === jou) || {}).kalkile_le || Date.now()).toLocaleString("fr-FR"))} · enprime ${esc(new Date().toLocaleString("fr-FR"))}</div>`;
+  const NOT_P = `<div class="nòt">Lajan Supabase = balans Supabase korije pou tranzaksyon Kès valide ki poko rive nan Airtable. Kredi : balans ki rete. Kont Supabase : « = » si se menm nimewo ak kont Airtable la. Kont Airtable ki pa sou Supabase ak balans 0 (« vid ») pa konte kòm iregilarite.</div>`;
+  function prePrint() {
+    const jj = [...new Set(RA.lis.map((x) => x.jou))], pre = jj[jj.indexOf(RA.jou) + 1];
+    const P = {}; for (const x of RA.lis.filter((x) => x.jou === pre)) P[x.kat + "|" + x.ajan] = x.rezime;
+    return { jj, pre, P, jou: RA.lis.filter((x) => x.jou === RA.jou) };
+  }
+  function enprimeRapo() {
+    if (!RA.lis || !RA.jou) return alert("Poko gen rapò pou enprime");
+    const { jj, pre, P, jou } = prePrint();
+    let h = antetP("Rapò pa ajan · Airtable ↔ Supabase", RA.jou) + (pre ? `<div class="sub">Kolòn « Chanjman » : kont iregilye pa rapò ak ${fd(pre)}.</div>` : "");
+    h += `<h2>Epay</h2>` + tabRezP(jou.filter((x) => x.kat === "epargne"), P, "epargne");
+    h += `<h2>Kredi (balans ki rete)</h2>` + tabRezP(jou.filter((x) => x.kat === "credit"), P, "credit");
+    if (jou.some((x) => x.kat === "grandon")) h += `<h2>Grandon</h2>` + tabRezP(jou.filter((x) => x.kat === "grandon"), P, "grandon");
+    const jv = jj.slice(jj.indexOf(RA.jou), jj.indexOf(RA.jou) + 10).reverse();
+    if (jv.length > 1) {
+      const kle = [...new Set(RA.lis.map((x) => x.kat + "|" + x.ajan))].sort();
+      h += `<h2>Evolisyon · kont iregilye pa jou</h2><table><thead><tr><th class="l">Ajan</th><th class="l">Kategori</th>${jv.map((j) => `<th>${fd(j).slice(0, 5)}</th>`).join("")}</tr></thead>`
+        + kle.map((k) => { const [kat, aj] = k.split("|"); return `<tr><td class="l">${esc(aj)}</td><td class="l">${KAT_L[kat] || kat}</td>${jv.map((j) => { const x = RA.lis.find((y) => y.jou === j && y.kat === kat && y.ajan === aj); return `<td>${x ? nf(x.rezime.n_iregilye) : "—"}</td>`; }).join("")}</tr>`; }).join("")
+        + `<tr class="tot"><td class="l">Total</td><td></td>${jv.map((j) => `<td>${nf(RA.lis.filter((y) => y.jou === j).reduce((a, y) => a + y.rezime.n_iregilye, 0))}</td>`).join("")}</tr></table>`;
+    }
+    enprimeDok(`Rapò ajan ${RA.jou}`, h + NOT_P);
+  }
+  async function enprimeFich(ajan) {
+    if (!RA.lis || !RA.jou) return alert("Poko gen rapò pou enprime");
+    const { data, error } = await sb.from("rapo_ajan_jou").select("ajan, kat, rezime, iregilye").eq("jou", RA.jou);
+    if (error) return alert(error.message);
+    const { P } = prePrint();
+    const aj = [...new Set((data || []).map((x) => x.ajan))].filter((a) => !ajan || a === ajan);
+    let h = "";
+    for (const a of aj) {
+      const L = (data || []).filter((x) => x.ajan === a);
+      h += `<section class="paj">${antetP("Fich ajan : " + a, RA.jou)}`;
+      h += `<table><thead><tr><th class="l">Kategori</th><th>Kont Airtable</th><th>Kont Supabase</th><th>Egal ?</th><th>Lajan Airtable</th><th>Lajan Supabase</th><th>Ekar</th><th>Kont bon</th><th>Kont iregilye</th><th>Chanjman</th></tr></thead>`;
+      for (const [kat, tit] of [["epargne", "Epay"], ["credit", "Kredi"], ["grandon", "Grandon"]]) {
+        const x = L.find((y) => y.kat === kat); if (!x) continue;
+        const z = x.rezime, p = P[kat + "|" + a], d = p ? z.n_iregilye - p.n_iregilye : null;
+        h += `<tr><td class="l"><b>${tit}</b></td><td>${nf(z.kont_at)}</td><td>${nf(z.kont_sb)}</td><td>${z.kont_at === z.kont_sb ? '<span class="ok">Wi</span>' : '<span class="er">Non</span>'}</td>
+          <td>${nf(z.lajan_at)}</td><td>${nf(z.lajan_sb)}</td><td>${ekP(z.ekar_lajan)}</td><td class="ok">${nf(z.n_bon)}</td><td class="${z.n_iregilye ? "er" : "ok"}">${nf(z.n_iregilye)}</td><td>${d === null ? "—" : d === 0 ? "=" : `${d < 0 ? "▼" : "▲"} ${Math.abs(d)}`}</td></tr>`;
+      }
+      h += `</table>`;
+      for (const [kat, tit] of [["epargne", "Epay"], ["credit", "Kredi"], ["grandon", "Grandon"]]) {
+        const x = L.find((y) => y.kat === kat); if (!x) continue; const lis = x.iregilye || [];
+        h += `<h2>${tit} · kont pou korije (${lis.length})</h2>` + (lis.length ? tabIregP(lis, true) : `<div class="ok">Okenn iregilarite.</div>`);
+      }
+      h += `<div class="sig"><div>Ajan</div><div>Ekip data / Kontwòl</div><div>Dat korije</div></div>${NOT_P}</section>`;
+    }
+    enprimeDok(ajan ? `Fich ${ajan} ${RA.jou}` : `Fich ajan ${RA.jou}`, h || "<p>Pa gen done.</p>");
+  }
+  function enprimeDetay() {
+    const [kat, aj] = RA.detK.split("|");
+    const lis = RA.det.filter((o) => RA.detF === "tout" || o.tip.includes(RA.detF));
+    enprimeDok(`Detay ${aj} ${RA.jou}`, antetP(`${aj} · ${KAT_L[kat] || kat} · kont pou korije${RA.detF === "tout" ? "" : " · " + tipT(RA.detF)} (${lis.length})`, RA.jou) + tabIregP(lis, true) + NOT_P);
+  }
+  function bRapo() {
+    if ($("raGo")) $("raGo").onclick = kalkileRapo;
+    if ($("raPr")) $("raPr").onclick = enprimeRapo;
+    if ($("raFich")) $("raFich").onclick = () => enprimeFich($("raFichA").value);
+    if ($("raPrD")) $("raPrD").onclick = enprimeDetay;
+    if ($("raJou")) $("raJou").onchange = (e) => { RA.jou = e.target.value; RA.det = null; RA.detK = null; vRapo(); };
+    document.querySelectorAll("[data-rad]").forEach((b) => (b.onclick = async () => {
+      const [kat, aj] = b.dataset.rad.split("|");
+      const { data, error } = await sb.from("rapo_ajan_jou").select("iregilye").eq("jou", RA.jou).eq("kat", kat).eq("ajan", aj).maybeSingle();
+      if (error) { RA.msg = `<div class="err">${esc(error.message)}</div>`; return vRapo(); }
+      RA.det = data?.iregilye || []; RA.detK = b.dataset.rad; RA.detF = "tout"; vRapo();
+      $("raDet")?.scrollIntoView({ behavior: "smooth" });
+    }));
+    document.querySelectorAll("[data-raf]").forEach((b) => (b.onclick = () => { RA.detF = b.dataset.raf; vRapo(); $("raDet")?.scrollIntoView(); }));
+    if ($("raFem")) $("raFem").onclick = () => { RA.det = null; RA.detK = null; vRapo(); };
+    if ($("raCsv")) $("raCsv").onclick = () => {
+      const [kat, aj] = RA.detK.split("|");
+      const rows = [["Kont Airtable", "Kont Supabase", "Kliyan", "Pwoblem", "Airtable", "Supabase", "Ekar", "Poko voye", "Ajan Airtable", "Ajan Supabase"],
+        ...RA.det.map((o) => [o.kod, o.nc || "", o.non, o.tip.map((t) => TIP_RA[t]?.[0] || t).join(" + "), o.at ?? "", o.sb ?? "", o.ekar ?? "", o.pa_voye ?? "", o.ajan_at || "", o.ajan_sb || ""])];
+      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
+      a.download = `rapo-${aj}-${kat}-${RA.jou}.csv`; a.click();
+    };
+  }
+  function rann() {
+    document.querySelectorAll("#tabs [data-t]").forEach((b) => b.classList.toggle("on", b.dataset.t === st.tab));
+    if (st.tab === "sync") return vSync();
+    if (st.tab === "skont") return vSkont();
+    if (st.tab === "kont") return vKont();
+    if (st.tab === "rapo") return vRapo();
+    if (st.tab === "sispe") return vSispe();
+    if (st.tab === "jounal") return vJounal();
+    const K = kalkile();
+    if (!K) { $("vi").innerHTML = `<div class="kat vid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><div><b>Chwazi yon peryòd</b>, epi klike « Chaje ».</div></div>`; return; }
+    st.K = K;
+    // Filtè ajan (anlè paj la) : Rezime, Pa ajan ak Pa jou montre yon sèl ajan
+    const kles = [...new Set([...Object.values(K.A).flatMap((x) => Object.keys(x)), ...Object.values(K.meta).flatMap((x) => Object.keys(x))])].sort((a, b) => a.localeCompare(b, "fr"));
+    if (st.ajanSel && !kles.includes(st.ajanSel)) st.ajanSel = null;
+    $("ajFilt").innerHTML = `<option value="">Tout ajan (${kles.length})</option>` + kles.map((k) => `<option value="${esc(k)}"${k === st.ajanSel ? " selected" : ""}>${esc(k)}</option>`).join("");
+    let KV = K;
+    if (st.ajanSel) {
+      const fA = (o) => Object.fromEntries(Object.entries(o).map(([j, x]) => [j, x[st.ajanSel] ? { [st.ajanSel]: x[st.ajanSel] } : {}]));
+      KV = { ...K, A: fA(K.A), meta: fA(K.meta) };
+    }
+    ({ jeneral: vJeneral, ajan: vAjan, jou: vJou, koresp: vKoresp })[st.tab](st.tab === "koresp" ? K : KV);
+  }
+  function antet(prem = "") {
+    return `<tr><th>${prem}</th><th title="Tranzaksyon Kès valide sou Supabase">Supabase valide</th><th title="Depo sou Supabase Kès poko valide">Supabase an atant</th>
+      <th>Importation Globale</th><th class="imp" title="Supabase valide + Supabase an atant + Importation Globale">Data Importe</th>
+      <th>Declaration Agent</th><th title="Data Importe − Declaration Agent">Ekar</th></tr>`;
+  }
+  // ekAj : { n, abs } = ajan ki gen ekar nan rubrik la (yo ka anile youn lòt nan total la)
+  function liy(lab, c, r, atr = "", ekAj = null) {
+    const sbOk = RUB_SB.has(r);
+    let ek = ekarCel(imp(c), c.d);
+    if (ekAj && ekAj.n) {
+      const t = `${ekAj.n} ajan gen ekar nan rubrik sa a (${nf(ekAj.abs)} G an tout, valè absoli). Total la ka 0 paske ekar yo anile youn lòt. Klike pou wè yo.`;
+      const chip = ` <span class="chip av" title="${t}">⚠ ${ekAj.n} ajan</span>`;
+      ek = Math.round(imp(c) - c.d) === 0 ? `<td class="avc" title="${t}">0${chip}</td>` : ek.replace("</td>", chip + "</td>");
+    }
+    return `<tr ${atr}><td>${lab}</td><td>${sbOk ? nf(c.s) : '<span class="na">—</span>'}</td><td>${sbOk ? nf(c.sa) : '<span class="na">—</span>'}</td>
+      <td>${nf(c.i)}</td><td class="imp">${nf(imp(c))}</td><td>${nf(c.d)}</td>${ek}</tr>`;
+  }
+  // Pou chak kolektè : kantite (jou × rubrik) kote li parèt nan Supabase AK nan Importation (posib doub)
+  function doubAjan(K, k, r) {
+    let n = 0;
+    for (const j of Object.keys(K.A)) for (const [rr, c] of Object.entries(K.A[j][k] || {})) if ((!r || rr === r) && doub(c)) n++;
+    return n;
+  }
+  function vJeneral(K) {
+    const rows = RUB.map(([r, l]) => {
+      const all = [];
+      for (const j of Object.keys(K.A)) for (const rr of Object.values(K.A[j])) if (rr[r]) all.push(rr[r]);
+      const t = sòm(all);
+      const ek = Object.values(totAjan(K, r)).map((c) => Math.round(imp(c) - c.d)).filter((d) => d !== 0);
+      return { r, l, t, vid: !t.s && !t.sa && !t.i && !t.d, ekAj: { n: ek.length, abs: ek.reduce((a, d) => a + Math.abs(d), 0) } };
+    }).filter((x) => !x.vid);
+    // KPI anwo paj la : yon rubrik balanse sèlman si total la 0 E okenn ajan pa gen ekar ladan l
+    const nOk = rows.filter((x) => Math.round(imp(x.t) - x.t.d) === 0 && !x.ekAj.n).length;
+    const nKache = rows.filter((x) => Math.round(imp(x.t) - x.t.d) === 0 && x.ekAj.n).length;
+    const ajEk = new Set(), ajSan = new Set(); let nDoub = 0, nPos = 0;
+    for (const [r] of RUB) { const T = totAjan(K, r); for (const [k, c] of Object.entries(T)) if (Math.round(imp(c) - c.d) !== 0) ajEk.add(k); }
+    for (const j of Object.keys(K.A)) for (const [k, rr] of Object.entries(K.A[j])) for (const c of Object.values(rr)) { nDoub += c.xs || 0; nPos += (c.x || 0) - (c.xs || 0); }
+    for (const [j, m] of Object.entries(K.meta)) for (const [k, x] of Object.entries(m)) if (x && !x.rapo) ajSan.add(k);
+    const vers = rows.find((x) => x.r === "versement");
+    let h = `<div class="kpi">
+      <div class="k ${nOk === rows.length ? "ok" : "er"}"><div class="l">Rubrik balanse</div><div class="v">${nOk} / ${rows.length}</div><div class="s">${rows.length - nOk ? `${rows.length - nOk} rubrik gen ekar${nKache ? ` (${nKache} ak total 0, men ajan gen ekar)` : ""}` : "Tout bagay balanse"}</div></div>
+      <div class="k ${ajEk.size ? "er" : "ok"}"><div class="l">Ajan ki gen ekar</div><div class="v">${ajEk.size}</div><div class="s">${ajEk.size ? "Klike « Pa ajan » pou detay" : "Okenn ekar"}</div></div>
+      <div class="k ${nDoub ? "er" : nPos ? "av" : "ok"}"><div class="l">Montan an doub</div><div class="v">${nf(nDoub)}</div><div class="s">${nPos ? `+ ${nf(nPos)} posib doub` : "Okenn posib doub"}</div></div>
+      ${vers ? `<div class="k ak"><div class="l">Versement · Data Importe</div><div class="v">${nf(imp(vers.t))}</div><div class="s">Declaration : ${nf(vers.t.d)}</div></div>` : `<div class="k ${ajSan.size ? "av" : "ok"}"><div class="l">Ajan san rapò</div><div class="v">${ajSan.size}</div><div class="s">Pa nan Declaration Agent</div></div>`}
+    </div>`;
+    h += `<div class="kat"><h2>Total jeneral · ${st.ajanSel ? esc(st.ajanSel) : "tout ajan"}</h2><div class="wrap"><table>${antet("Rubrik")}`;
+    for (const x of rows) h += liy(esc(x.l), x.t, x.r, `class="klik" data-rub="${x.r}"`, x.ekAj);
+    h += `</table></div><div class="note"><b>Data Importe</b> = Supabase valide + Supabase an atant + Importation Globale. <b>Ekar</b> = Data Importe − Declaration Agent.
+      Siy <span class="chip er">doub</span> la parèt lè yon liy nan Importation Globale deja sou app la (menm kont, menm rubrik, menm montan, menm jou).
+      Kopi istorik Airtable ki te enpòte sou Supabase yo pa konte bò Supabase (yo deja nan Importation Globale). Klike sou yon rubrik pou wè l pa ajan.
+      Siy <span class="chip av">⚠ n ajan</span> la vle di gen ajan ki gen ekar nan rubrik la, menm si total la ka bay 0 (ekar yo anile youn lòt).</div></div>`;
+    $("vi").innerHTML = h;
+    $("vi").querySelectorAll("[data-rub]").forEach((tr) => (tr.onclick = () => { st.rubAjan = tr.dataset.rub; st.tab = "ajan"; rann(); }));
+  }
+  function totAjan(K, r) {
+    const T = {};
+    for (const j of Object.keys(K.A)) for (const [k, rr] of Object.entries(K.A[j])) {
+      const o = (T[k] = T[k] || sòm([]));
+      const v = rr[r]; if (v) for (const z in o) o[z] += v[z] || 0;
+    }
+    return T;
+  }
+  function chipsAjan(K, k, r, c) {
+    const m = Object.values(K.meta).map((x) => x[k]).filter(Boolean);
+    const err = m.reduce((a, x) => a + x.err, 0), dbl = m.reduce((a, x) => a + x.doublon, 0), rapo = m.reduce((a, x) => a + x.rapo, 0);
+    const tx = (f) => Object.keys(K.A).reduce((a, j) => a + (r ? (K.A[j][k]?.[r]?.[f] || 0) : Object.values(K.A[j][k] || {}).reduce((b, c) => b + (c[f] || 0), 0)), 0);
+    const nd = tx("xs"), np = tx("x") - nd;
+    return (K.sbKolekte.has(k) ? ` <span class="chip ok">app</span>` : "")
+      + (nd ? ` <span class="chip er" title="Liy nan Importation Globale ki deja sou app la : menm kont, rubrik, montan, jou EPI menm solde. Yo konte 2 fwa nan Data Importe.">doub ${nf(nd)}</span>` : "")
+      + (np ? ` <span class="chip av" title="Menm kont, rubrik, montan, jou ak yon tranzaksyon app la, men solde a diferan (oswa li manke) : verifye.">posib doub ${nf(np)}</span>` : "")
+      + (err ? ` <span class="chip er" title="Liy make Erronees nan Importation">${err} erè</span>` : "")
+      + (dbl ? ` <span class="chip av" title="Rapò make Doublon">${dbl} doublon</span>` : "")
+      + (!rapo && imp(c) ? ` <span class="chip av" title="Pa gen rapò nan Declaration Agent">san rapò</span>` : "");
+  }
+  function vAjan(K) {
+    const r = st.rubAjan, T = totAjan(K, r);
+    const genEk = (c) => Math.round(imp(c) - c.d) !== 0;
+    const tout = Object.keys(T).filter((k) => T[k].s || T[k].sa || T[k].i || T[k].d).sort((a, b) => a.localeCompare(b));
+    const nEk = tout.filter((k) => genEk(T[k])).length;
+    const ks = st.sekEkar ? tout.filter((k) => genEk(T[k])) : tout;
+    // Konbyen ajan ki gen ekar nan chak rubrik (pou jwenn yo vit nan lis la)
+    const opt = RUB.map(([x, l]) => {
+      const Tx = x === r ? T : totAjan(K, x);
+      const n = Object.values(Tx).filter((c) => (c.s || c.sa || c.i || c.d) && genEk(c)).length;
+      return `<option value="${x}" ${x === r ? "selected" : ""}>${esc(l)}${n ? ` · ${n} ekar` : ""}</option>`;
+    }).join("");
+    let h = `<div class="kat"><div class="row" style="justify-content:space-between"><h2>Pa ajan · ${esc(RUB_L[r])}</h2>
+      <div class="row noprint" style="gap:10px"><label>Ajan<select id="ekSel">
+        <option value="0" ${st.sekEkar ? "" : "selected"}>Tout ajan (${tout.length})</option>
+        <option value="1" ${st.sekEkar ? "selected" : ""}>Sèlman ajan ki gen ekar (${nEk})</option></select></label>
+      <label>Rubrik<select id="rubSel">${opt}</select></label></div></div><div class="wrap"><table>${antet("Ajan")}`;
+    const tot = sòm([]);
+    for (const k of ks) {
+      const c = T[k]; for (const z in tot) tot[z] += c[z];
+      h += liy(esc(k) + chipsAjan(K, k, r, c), c, r, `class="klik" data-k="${esc(k)}"`);
+    }
+    if (!ks.length) h += `<tr><td colspan="7" class="okc" style="text-align:center;padding:18px">✓ Okenn ajan pa gen ekar nan rubrik sa a</td></tr>`;
+    else {
+      const ekL = tout.map((k) => Math.round(imp(T[k]) - T[k].d)).filter((d) => d !== 0);
+      h += liy(st.sekEkar ? "TOTAL (ajan ki gen ekar)" : "TOTAL", tot, r, 'class="tot"', { n: ekL.length, abs: ekL.reduce((x, d) => x + Math.abs(d), 0) });
+    }
+    h += `</table></div><div class="note">Klike sou yon ajan pou wè tout rubrik li yo jou pa jou, epi liy yo.</div></div>`;
+    $("vi").innerHTML = h;
+    $("rubSel").onchange = (e) => { st.rubAjan = e.target.value; rann(); sove(); };
+    $("ekSel").onchange = (e) => { st.sekEkar = e.target.value === "1"; rann(); sove(); };
+    $("vi").querySelectorAll("[data-k]").forEach((tr) => (tr.onclick = () => ouvriAjan(tr.dataset.k)));
+  }
+  function vJou(K) {
+    const r = st.rubAjan;
+    const opt = RUB.map(([x, l]) => `<option value="${x}" ${x === r ? "selected" : ""}>${esc(l)}</option>`).join("");
+    let h = `<div class="kat"><div class="row" style="justify-content:space-between"><h2>Pa jou · ${esc(RUB_L[r])} · ${st.ajanSel ? esc(st.ajanSel) : "tout ajan"}</h2>
+      <label class="noprint">Rubrik<select id="rubSel">${opt}</select></label></div><div class="wrap"><table>${antet("Jou")}`;
+    const tot = sòm([]);
+    for (const j of K.jous) {
+      const c = sòm(Object.values(K.A[j] || {}).map((x) => x[r]).filter(Boolean));
+      for (const z in tot) tot[z] += c[z];
+      h += liy(fd(j), c, r);
+    }
+    h += liy("TOTAL", tot, r, 'class="tot"') + `</table></div></div>`;
+    $("vi").innerHTML = h;
+    $("rubSel").onchange = (e) => { st.rubAjan = e.target.value; rann(); sove(); };
+  }
+  function vKoresp(K) {
+    const D = st.done;
+    const kles = new Set(); for (const x of Object.values(st.imp)) { Object.keys(x.imp || {}).forEach((k) => kles.add(k)); Object.keys(x.dec || {}).forEach((k) => kles.add(k)); }
+    const uAvèk = new Set((D.tx || []).map((t) => t.u));
+    const ajan = (D.ajan || []).filter((a) => uAvèk.has(a.u) || (D.map || []).some((m) => m.u === a.u));
+    const opt = (sel) => `<option value="">(otomatik)</option>` + [...kles].sort().map((k) => `<option ${k === sel ? "selected" : ""}>${esc(k)}</option>`).join("");
+    const man = Object.fromEntries((D.map || []).map((m) => [m.u, m.a]));
+    let h = `<div class="kat"><h2>Ajan Supabase → non kolektè Airtable</h2><div class="wrap"><table><tr><th>Itilizatè Supabase</th><th>Kolektè Airtable (rekonèt)</th><th>Chwazi alamen</th></tr>`;
+    for (const a of ajan) h += `<tr><td>${esc(a.non)}</td><td>${esc(K.um[a.u] || "")}</td><td><select data-u="${a.u}" data-old="${esc(man[a.u] || "")}">${opt(man[a.u] || "")}</select></td></tr>`;
+    h += `</table></div><div class="note">Sistèm nan rekonèt ajan an otomatikman lè non Airtable la (san A1-/Succu-) parèt nan non Supabase la. Si li pa bon, chwazi non an alamen.</div></div>`;
+    // Menm moun, non diferan nan Airtable
+    const nonAt = new Set([...kles].map((k) => String(k).trim()));
+    for (const n of Object.keys(st.alias || {})) nonAt.add(n);
+    const lis = [...nonAt].sort((a, b) => a.localeCompare(b));
+    const mo = (n) => norm(prefiks(n)).split(" ").filter(Boolean);
+    const sij = (n) => { // sijesyon : yon lòt non ki kòmanse menm jan (ex. « Barbara » pou « Barbara Rock »)
+      const w = mo(n); if (w.length < 2) return null;
+      const c = lis.filter((x) => x !== n && !st.alias?.[x]).filter((x) => { const v = mo(x); return v.length && v.length < w.length && v.every((t, i) => t === w[i]); });
+      return c.length === 1 ? c[0] : null;
+    };
+    h += `<div class="kat"><h2>Menm moun, non diferan nan Airtable</h2><div class="wrap"><table><tr><th>Non nan Airtable</th><th>Se menm moun ak…</th><th></th></tr>`;
+    for (const n of lis) {
+      const cur = st.alias?.[n] || "", s = !cur && sij(n);
+      const o = `<option value="">(li menm)</option>` + lis.filter((x) => x !== n).map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
+      h += `<tr><td>${esc(n)}</td><td><select data-al="${esc(n)}">${o}</select></td><td>${s ? `<button class="pri" data-sij="${esc(n)}" data-v="${esc(s)}">Konbine ak « ${esc(s)} »</button>` : cur ? '<span class="chip ok">konbine</span>' : ""}</td></tr>`;
+    }
+    h += `</table></div><div class="note">Lè yon ajan parèt ak 2 non (pa egzanp « Barbara Rock » nan Importation ak « Barbara » nan Declaration), chwazi non pou konte l la. Chif yo ap mete ansanm sou yon sèl liy.</div></div>`;
+    $("vi").innerHTML = h;
+    const meteAl = async (n, v) => {
+      const { data, error } = await sb.rpc("rapw_alias_mete", { p_non: n, p_vre: v || null });
+      if (error) return mesaj("Erè", esc(error.message), "er");
+      st.alias = data || {}; sove(); rann();
+    };
+    $("vi").querySelectorAll("select[data-al]").forEach((x) => (x.onchange = () => meteAl(x.dataset.al, x.value)));
+    $("vi").querySelectorAll("[data-sij]").forEach((b) => (b.onclick = () => meteAl(b.dataset.sij, b.dataset.v)));
+    $("vi").querySelectorAll("select[data-u]").forEach((s) => (s.onchange = async () => {
+      const { error } = await sb.rpc("rapw_ajan_konekte", { p_user: s.dataset.u, p_nom: s.value || null });
+      if (error) return mesaj("Erè", esc(error.message), "er");
+      const r = await sb.rpc("rapw_sentez", { p_deb: st.done.deb, p_fen: st.done.fen });
+      if (!r.error) st.done = r.data;
+      rann();
+    }));
+  }
+
+  // ---------- Fenèt konfimasyon / mesaj (ranplase confirm, alert, prompt) ----------
+  // modal({ tit, mesaj, detay (html), kalite: "in"|"ok"|"av"|"er", ok, anile (false = pa gen bouton anile), danje, antre: { plas, obligatwa } })
+  function modal(o) {
+    return new Promise((rezoud) => {
+      const d = $("mod"), tx = $("modTx");
+      const ik = { in: "i", ok: "✓", av: "!", er: "×" }[o.kalite || "in"];
+      $("modIk").className = "mod-ik " + (o.kalite || "in"); $("modIk").textContent = ik;
+      $("modT").textContent = o.tit || "";
+      $("modM").innerHTML = o.mesaj || ""; $("modD").innerHTML = o.detay || "";
+      tx.hidden = !o.antre; tx.value = ""; tx.placeholder = o.antre?.plas || "";
+      $("modE").hidden = true;
+      $("modOk").textContent = o.ok || "OK"; $("modOk").className = o.danje ? "danje" : "pri";
+      $("modAn").hidden = o.anile === false; $("modAn").textContent = o.anile || "Anile";
+      const fini = (rep) => { d.close(); $("modOk").onclick = $("modAn").onclick = d.oncancel = null; rezoud(rep); };
+      $("modOk").onclick = () => {
+        if (o.antre?.obligatwa && tx.value.trim().length < 3) { $("modE").textContent = "Ekri yon rezon (omwen 3 lèt)."; $("modE").hidden = false; tx.focus(); return; }
+        fini({ ok: true, tèks: tx.value.trim() });
+      };
+      $("modAn").onclick = () => fini({ ok: false });
+      d.oncancel = (e) => { e.preventDefault(); fini({ ok: false }); };
+      d.showModal();
+      (o.antre ? tx : $("modOk")).focus();
+    });
+  }
+  const mesaj = (tit, txt, kalite = "av") => modal({ tit, mesaj: txt, kalite, anile: false });
+  // Rezime rezilta yon aksyon (OK / erè)
+  function rezilta(tit, lis) {
+    const ok = lis.filter((r) => r.ok), er = lis.filter((r) => !r.ok);
+    return modal({ tit, kalite: er.length ? (ok.length ? "av" : "er") : "ok", anile: false, ok: "Fèmen",
+      mesaj: `<div class="mod-tot"><span class="okc">✓ ${ok.length} reyisi</span>${er.length ? `<span style="color:var(--er)">× ${er.length} erè</span>` : ""}</div>`,
+      detay: er.length ? `<div class="lis"><table><tr><th>Liy</th><th>Erè</th></tr>${er.map((r) => `<tr><td>${esc(r.kod || r.id || r.rec || "")}</td><td style="text-align:left;white-space:normal">${esc(r.mesaj || "")}</td></tr>`).join("")}</table></div>` : "" });
+  }
+
+  // ================= Onglè 2 : Synchro Supabase ↔ baz Airtable mwa yo =================
+  // ================= Balans pa kont : Supabase ↔ Airtable « Compte Epargne » =================
+  const KB = { data: null, filt: "ekar", q: "", lè: null };
+  async function chajeKont() {
+    $("kbEta").innerHTML = `<div class="note">Ap li balans Supabase ak Airtable yo… (kèk segonn)</div>`;
+    try {
+      const [s, a] = await Promise.all([sb.rpc("rapw_kont_balans"), fnReseye({ aksyon: "kont" })]);
+      if (s.error) throw new Error(s.error.message);
+      const M = new Map();
+      for (const x of s.data || []) M.set(x.kod, { kod: x.kod, sb: x });
+      for (const x of a.kont || []) { if (!x.kod) continue; const o = M.get(x.kod) || { kod: x.kod }; o.at = x; M.set(x.kod, o); }
+      const lis = [];
+      for (const o of M.values()) {
+        if (!o.sb && (!o.at || !o.at.solde)) continue; // kont Airtable vid ki pa sou Supabase : pa enpòtan
+        o.ref = o.sb ? o.sb.solde - o.sb.pa_voye : null;
+        o.ekar = o.sb && o.at && o.at.solde !== null ? Math.round(o.at.solde - o.ref) : null;
+        o.eta = !o.sb ? "pa_sb" : !o.at ? "pa_at" : o.ekar === 0 ? "ok" : "ekar";
+        lis.push(o);
+      }
+      KB.data = { lis, koupe: a.koupe }; KB.lè = new Date().toLocaleTimeString("fr-FR");
+    } catch (e) { $("kbEta").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    rannKont();
+  }
+  function vKont() {
+    $("vi").innerHTML = `<div class="kat"><div class="row" style="justify-content:space-between"><h2>Balans pa kont · Supabase ↔ Airtable</h2>
+      <button class="pri noprint" id="kbChe">${KB.data ? "Rechaje" : "Chaje balans yo"}</button></div>
+      <div class="note">Konpare balans chak kont Epargne (A-BSI) sou Supabase ak <b>Solde Definitif</b> kont lan nan Airtable « Compte Epargne » (kolektè sync yo : Sedeline, Ketsia, Vierge-Lyne, Agenor, Centia).
+      Tranzaksyon app la ki <b>valide men poko voye</b> sou Airtable (onglè Synchro) poko nan Airtable : nou retire yo anvan nou konpare.
+      <b>Ekar</b> = Airtable − (Supabase valide − valide poko voye). Ekar pozitif : Airtable gen plis (liy Importation ki pa sou Supabase, oswa doub nan Airtable). Ekar negatif : Supabase gen plis.</div>
+      <div id="kbEta"></div></div><div id="kbV"></div>`;
+    $("kbChe").onclick = chajeKont;
+    if (KB.data) rannKont();
+  }
+  function rannKont() {
+    const L = KB.data.lis, c = (e) => L.filter((o) => o.eta === e).length;
+    const ekT = L.filter((o) => o.eta === "ekar").reduce((a, o) => a + Math.abs(o.ekar), 0);
+    $("kbEta").innerHTML = `<div class="note">Chaje a ${esc(KB.lè)}${KB.data.koupe ? ' · <span class="chip av">Airtable : gen plis kont pase limit lan</span>' : ""}</div>`;
+    let h = `<div class="kpi">
+      <div class="k ${c("ekar") ? "er" : "ok"}"><div class="l">Kont ki gen ekar</div><div class="v">${c("ekar")}</div><div class="s">${nf(ekT)} G an tout (valè absoli)</div></div>
+      <div class="k ok"><div class="l">Kont balanse</div><div class="v">${c("ok")}</div><div class="s">sou ${c("ok") + c("ekar")} kont ki nan de bò yo</div></div>
+      <div class="k ${c("pa_sb") ? "av" : "ok"}"><div class="l">Pa sou Supabase</div><div class="v">${c("pa_sb")}</div><div class="s">Kont Airtable ak balans, ki poko enpòte</div></div>
+      <div class="k ${c("pa_at") ? "av" : "ak"}"><div class="l">Pa jwenn nan Airtable</div><div class="v">${c("pa_at")}</div><div class="s">Kolektè pa defo a pa youn nan 5 ajan sync yo, oswa nimewo a diferan</div></div></div>`;
+    const F = [["ekar", "Ekar"], ["pa_sb", "Pa sou Supabase"], ["pa_at", "Pa nan Airtable"], ["ok", "Balanse"], ["tout", "Tout"]];
+    h += `<div class="kat"><div class="filt noprint" style="margin-bottom:12px"><div class="chips">${F.map(([k, l]) => `<button data-kf="${k}" ${KB.filt === k ? 'style="background:var(--kat);color:var(--tx);box-shadow:var(--om)"' : ""}>${l}</button>`).join("")}</div>
+      <label>Chèche<input id="kbQ" placeholder="Kont, kliyan, ajan…" value="${esc(KB.q)}"></label></div>`;
+    const q = KB.q.trim().toLowerCase();
+    const V = L.filter((o) => (KB.filt === "tout" || o.eta === KB.filt) && (!q || [o.kod, o.sb?.kliyan, o.at?.non, o.sb?.ajan, o.at?.kolekte].some((x) => String(x || "").toLowerCase().includes(q))))
+      .sort((a, b) => Math.abs(b.ekar || 0) - Math.abs(a.ekar || 0) || a.kod.localeCompare(b.kod));
+    h += V.length ? `<div class="wrap"><table><tr><th>Kont</th><th class="tl">Kliyan</th><th class="tl">Ajan</th><th>Supabase valide</th><th title="Depo/retrè ki poko valide pa Kès">An atant</th><th title="Valide sou Supabase men poko voye sou Airtable">Valide poko voye</th><th class="imp">Supabase konparab</th><th>Airtable</th><th>Ekar</th><th>Dènye tx</th></tr>${V.map((o) => {
+        const s = o.sb, a = o.at;
+        const ek = o.eta === "ekar" ? `<td class="ekar">${o.ekar > 0 ? "+" : ""}${nf(o.ekar)}</td>` : o.eta === "ok" ? `<td class="okc">0</td>` : `<td><span class="chip av">${o.eta === "pa_sb" ? "pa sou Supabase" : "pa nan Airtable"}</span></td>`;
+        return `<tr><td>${esc(o.kod)}</td><td class="tl">${esc(s?.kliyan || a?.non || "")}</td><td class="tl">${esc(s?.ajan || a?.kolekte || "")}</td>
+          <td>${s ? nf(s.solde) : '<span class="na">—</span>'}</td><td>${s && s.n_atant ? `${nf(s.atant)} <span class="mut">(${s.n_atant})</span>` : s ? "0" : '<span class="na">—</span>'}</td>
+          <td>${s && s.n_pa_voye ? `${nf(s.pa_voye)} <span class="mut">(${s.n_pa_voye})</span>` : s ? "0" : '<span class="na">—</span>'}</td><td class="imp">${s ? nf(o.ref) : '<span class="na">—</span>'}</td>
+          <td>${a && a.solde !== null ? nf(a.solde) : '<span class="na">—</span>'}</td>${ek}<td>${s?.denye ? fd(s.denye) : ""}</td></tr>`; }).join("")}</table></div>`
+      : `<div class="note okc">Okenn kont nan filt sa a.</div>`;
+    $("kbV").innerHTML = h + `</div>`;
+    $("kbV").querySelectorAll("[data-kf]").forEach((b) => (b.onclick = () => { KB.filt = b.dataset.kf; rannKont(); }));
+    $("kbQ").oninput = (e) => { KB.q = e.target.value; clearTimeout(KB.t); KB.t = setTimeout(() => { rannKont(); const i = $("kbQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  }
+
+  // ================= Erè sezi : tranzaksyon app la ki sispèk =================
+  const SP = { data: null, per: "" };
+  const REZ = {
+    chanje_plas: ["Montan = dènye balans kanè", "er", "Ajan an sanble mete balans kanè a nan plas montan an (chif yo chanje plas)."],
+    kalkil: ["Avan ± montan ≠ apre", "er", "Balans kanè avan + montan pa bay balans apre a."],
+    avan_pa_swiv: ["Kanè avan ≠ dènye kanè", "av", "Balans kanè avan an pa menm ak dènye balans kanè ki te deklare sou kont lan."],
+    two_gwo: ["Montan twò gwo", "av", "Montan an twò gwo pou plan kont lan (≥ 20 fwa plan an, oswa ≥ 50 000 G pou Plan Lib)."],
+    balans_vid: ["San balans kanè", "av", "Depo/retrè san balans kanè avan oswa apre."],
+  };
+  async function chajeSispe() {
+    $("spEta").innerHTML = `<div class="note">Ap chèche…</div>`;
+    const { data, error } = await sb.rpc("rapw_sispe", { p_deb: $("deb").value, p_fen: $("fen").value });
+    if (error) { $("spEta").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+    SP.data = data || []; SP.per = `${fd($("deb").value)} → ${fd($("fen").value)}`; rannSispe();
+  }
+  function vSispe() {
+    $("vi").innerHTML = `<div class="kat"><div class="row" style="justify-content:space-between"><h2>Erè sezi · tranzaksyon app la ki sispèk</h2>
+      <button class="pri noprint" id="spChe">Chèche</button></div>
+      <div class="note">Peryòd : ${fd($("deb").value)} → ${fd($("fen").value)} (chanje l anlè a). Depo ak retrè Epargne ajan yo antre nan app la (pa istorik Airtable).
+      Sistèm nan konpare chak tranzaksyon ak <b>dènye balans kanè</b> ki te deklare sou kont lan, ak plan kont lan.</div><div id="spEta"></div></div><div id="spV"></div>`;
+    $("spChe").onclick = chajeSispe;
+    if (SP.data) rannSispe();
+  }
+  function rannSispe() {
+    const L = SP.data, n = (r) => L.filter((x) => x.rezon.includes(r)).length;
+    $("spEta").innerHTML = `<div class="note">${L.length} tranzaksyon sispèk · ${esc(SP.per)}</div>`;
+    let h = `<div class="kpi">${Object.entries(REZ).map(([k, [l, c, t]]) => `<div class="k ${n(k) ? c : "ok"}" title="${esc(t)}"><div class="l">${esc(l)}</div><div class="v">${n(k)}</div><div class="s">${esc(t)}</div></div>`).join("")}</div>`;
+    const grav = (x) => x.rezon.reduce((a, r) => a + (REZ[r]?.[1] === "er" ? 10 : 1), 0) + (x.st === "pending" ? 0.5 : 0);
+    const V = [...L].sort((a, b) => grav(b) - grav(a) || String(b.le).localeCompare(String(a.le)));
+    h += `<div class="kat">${V.length ? `<div class="wrap"><table class="spT"><tr><th>Dat</th><th class="tl">Kont</th><th class="tl">Kliyan</th><th class="tl">Ajan</th><th>Tip</th><th>Montan</th><th>Kanè avan</th><th>Kanè apre</th><th title="Dènye balans kanè ki te deklare sou kont lan anvan tranzaksyon sa a">Dènye kanè</th><th>Estati</th><th class="tl" style="min-width:170px">Siy</th></tr>${V.map((x) =>
+      `<tr><td>${fd(String(x.le).slice(0, 10))} <span class="mut">${String(x.le).slice(11, 16)}</span></td><td class="tl" style="white-space:nowrap">${esc(x.kod || x.no_compte || "")}</td><td class="tl">${esc(x.kliyan)}</td><td class="tl">${esc(x.ajan || "")}</td>
+        <td>${x.tip === "D" ? "Depo" : "Retrè"}</td><td><b>${nf(x.montan)}</b></td><td>${nf(x.dav)}</td><td>${nf(x.dap)}</td><td>${nf(x.prev)}</td>
+        <td>${x.st === "pending" ? '<span class="chip av">an atant</span>' : '<span class="chip ok">valide</span>'}${x.irr && x.irr !== "korije" ? ' <span class="chip er" title="Iregilarite">irr.</span>' : ""}</td>
+        <td class="tl" style="white-space:normal">${x.rezon.map((r) => `<span class="chip ${REZ[r]?.[1] || "av"}" title="${esc(REZ[r]?.[2] || "")}">${esc(REZ[r]?.[0] || r)}</span>`).join(" ")}</td></tr>`).join("")}</table></div>`
+      : `<div class="note okc">Okenn tranzaksyon sispèk nan peryòd sa a.</div>`}
+      <div class="note">Pou korije yon tranzaksyon : ajan an mande yon modifikasyon nan app la (responsab kès la oswa yon manadjè apwouve l).</div></div>`;
+    $("spV").innerHTML = h;
+  }
+
+  // ---------- Jounal ajan : tout sa yon ajan kolekte nan yon jou ----------
+  const JA = { lis: null, data: null, jou: null, u: null, non: "" };
+  const KAT_JA = { epay: "Epay", grandon: "Grandon", kredi: "Kredi" };
+  const ST_JA = { confirmed: ["valide", "ok"], pending: ["an atant", "av"] };
+  function tipJa(x) {
+    if (x.kat === "kredi") return x.tip === "Paiement" ? "Peman" : x.tip === "Penalite" ? "Penalite" : x.tip;
+    if (x.baz === null && x.kat === "grandon") return x.tip === "monnaie" ? "Monnen" : x.tip === "remise" ? "Remiz" : x.tip;
+    if (x.tip === "FL") return x.fre || "Frè";
+    return TIP_L[x.tip] || x.tip;
+  }
+  // Depo / peman = lajan ki antre ; retrè = lajan ki soti
+  const sigJa = (x) => (x.kat !== "kredi" && x.tip === "R" ? -1 : 1);
+  async function vJounal() {
+    if (!JA.jou) JA.jou = $("deb").value || jouAyiti();
+    $("vi").innerHTML = `<div class="kat"><div class="row" style="justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap"><h2>Jounal ajan · tout sa yon ajan kolekte nan yon jou</h2>
+      <div class="row noprint" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
+        <label>Jou<input type="date" id="jaJou" value="${esc(JA.jou)}"></label>
+        <label>Ajan<select id="jaAj"><option value="">Ap chaje…</option></select></label>
+        <button class="pri" id="jaRale">Rale</button></div></div>
+      <div class="note">Epay, Grandon (depo, retrè, frè, monnen) ak kredi (peman, penalite) ajan an antre nan app la oswa ki enpòte sou non l depi Airtable. Lè a se lè ajan an te fè operasyon an sou teren. Tranzaksyon rejte yo pa parèt.</div>
+      <div id="jaEta"></div></div><div id="jaV"></div>`;
+    $("jaJou").onchange = (e) => (JA.jou = e.target.value);
+    $("jaRale").onclick = raleJounal;
+    if (!JA.lis) {
+      const { data, error } = await sb.rpc("rapw_ajan_lis");
+      if (error) { $("jaEta").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+      JA.lis = data || [];
+    }
+    const o = (a) => `<option value="${esc(a.u)}"${a.u === JA.u ? " selected" : ""}>${esc(a.nom)}${a.at && norm(a.at) !== norm(a.nom) ? ` (${esc(a.at)})` : ""}</option>`;
+    const ak = JA.lis.filter((a) => a.actif), in_ = JA.lis.filter((a) => !a.actif);
+    $("jaAj").innerHTML = `<option value="">— Chwazi —</option><optgroup label="Sou app la">${ak.map(o).join("")}</optgroup>${in_.length ? `<optgroup label="Kolektè san app / inaktif">${in_.map(o).join("")}</optgroup>` : ""}`;
+    $("jaAj").onchange = (e) => (JA.u = e.target.value || null);
+    if (JA.data) rannJounal();
+  }
+  async function raleJounal() {
+    const u = $("jaAj").value, j = $("jaJou").value;
+    if (!u || !j) { $("jaEta").innerHTML = `<div class="err">Chwazi yon jou ak yon ajan.</div>`; return; }
+    JA.u = u; JA.jou = j; JA.non = $("jaAj").selectedOptions[0]?.textContent || "";
+    $("jaEta").innerHTML = `<div class="note">Ap chaje…</div>`; $("jaRale").disabled = true;
+    try {
+      const { data, error } = await sb.rpc("rapw_jounal_ajan", { p_jou: j, p_uids: [u] });
+      if (error) throw new Error(error.message);
+      JA.data = data || []; JA.pou = { u, j, non: JA.non }; rannJounal();
+    } catch (e) { $("jaEta").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+    finally { $("jaRale").disabled = false; }
+  }
+  function rannJounal() {
+    const L = JA.data, P = JA.pou;
+    const sòm = (f) => L.filter(f).reduce((a, x) => a + x.montan, 0);
+    const kpi = [
+      ["Depo epay", sòm((x) => x.kat === "epay" && x.tip === "D")], ["Retrè epay", sòm((x) => x.kat === "epay" && x.tip === "R")],
+      ["Frè epay", sòm((x) => x.kat === "epay" && !["D", "R"].includes(x.tip))],
+      ["Depo Grandon", sòm((x) => x.kat === "grandon" && x.tip === "D")], ["Retrè Grandon", sòm((x) => x.kat === "grandon" && x.tip === "R")],
+      ["Peman kredi", sòm((x) => x.kat === "kredi" && x.tip === "Paiement")], ["Penalite kredi", sòm((x) => x.kat === "kredi" && x.tip === "Penalite")],
+    ].filter(([, v]) => v);
+    const net = L.filter((x) => !(x.kat === "grandon" && x.baz === null)).reduce((a, x) => a + sigJa(x) * x.montan, 0);
+    const atant = L.filter((x) => x.st === "pending");
+    $("jaEta").innerHTML = `<div class="note"><b>${esc(P.non)}</b> · ${fd(P.j)} · ${L.length} operasyon${atant.length ? ` · ${atant.length} an atant (${nf(atant.reduce((a, x) => a + x.montan, 0))} G)` : ""}</div>`;
+    const ka = (x) => x.baz === "vesman"
+      ? `<td>${x.avan == null ? "—" : nf(x.avan)}</td><td>${x.apre == null ? "—" : nf(x.apre)}</td><td>${nf(x.res_avan)}</td><td>${nf(x.res_apre)}</td>`
+      : `<td>${x.baz ? nf(x.avan) : "—"}</td><td>${x.baz ? nf(x.apre) : "—"}</td><td class="mut">—</td><td class="mut">—</td>`;
+    let h = `<div class="kpi">${kpi.map(([l, v]) => `<div class="k"><div class="l">${esc(l)}</div><div class="v">${nf(v)}</div></div>`).join("")}
+      <div class="k ok"><div class="l">Kach net (antre − soti)</div><div class="v">${nf(net)}</div><div class="s">San monnen/remiz Grandon</div></div></div>`;
+    h += `<div class="kat">${L.length ? `<div class="wrap"><table><tr><th>Lè</th><th>Kategori</th><th>Operasyon</th><th class="tl">Kont</th><th class="tl">Kliyan</th><th>Montan</th>
+      <th title="Epay/Grandon : balans kanè avan. Kredi : nimewo vèsman avan.">Solde / vèsman avan</th><th title="Epay/Grandon : balans kanè apre. Kredi : nimewo vèsman apre.">Solde / vèsman apre</th>
+      <th title="Kredi : kantite lajan ki te rete pou peye avan peman an">Rès kredi avan</th><th title="Kredi : kantite lajan ki rete pou peye apre peman an">Rès kredi apre</th>
+      <th class="tl">Kolektè</th><th>Sous</th><th>Estati</th></tr>${L.map((x) =>
+      `<tr><td style="white-space:nowrap">${x.sous === "airtable" ? `<span class="mut" title="Enpòte depi Airtable : lè egzak la pa konnen">${fd(String(x.lè).slice(0, 10))}</span>` : `<b>${String(x.lè).slice(11, 16)}</b>`}</td>
+        <td>${esc(KAT_JA[x.kat] || x.kat)}</td><td>${esc(tipJa(x))}</td><td class="tl" style="white-space:nowrap">${esc(x.kont)}${x.kont_sb && x.kont_sb !== x.kont ? `<br><span class="mut">${esc(x.kont_sb)}</span>` : ""}</td>
+        <td class="tl">${esc(x.kliyan)}</td><td><b>${sigJa(x) < 0 ? "−" : ""}${nf(x.montan)}</b></td>${ka(x)}
+        <td class="tl">${esc(x.kolekte || "")}</td><td>${x.sous === "airtable" ? '<span class="chip av">Airtable</span>' : '<span class="chip ok">App</span>'}</td>
+        <td><span class="chip ${(ST_JA[x.st] || [x.st, "av"])[1]}">${esc((ST_JA[x.st] || [x.st])[0])}</span></td></tr>`).join("")}</table></div>`
+      : `<div class="note">Ajan sa a pa gen okenn operasyon jou sa a.</div>`}</div>`;
+    $("jaV").innerHTML = h;
+  }
+
+  async function fnSync(body) {
+    const { data: s } = await sb.auth.getSession();
+    if (!s.session) throw new Error("Sesyon an fini : konekte ankò");
+    const r = await fetch(ENV[envK].url + "/functions/v1/rapwochman-sync", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.session.access_token, apikey: ENV[envK].key },
+      body: JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({ error: "Repons envalid (" + r.status + ")" }));
+    if (!r.ok || j.error) throw new Error(j.error || "Erè " + r.status);
+    return j;
+  }
+  const SY = { sb: null, at: null, log: [] };
+  const TIP_L = { D: "Depo", R: "Retrè", FL: "Frè", FA: "Frais Auto", V: "Virement" };
+  const ST_AT = {
+    nouvo: ["Nouvo", "av"], deja: ["Deja sou Supabase", "ok"], lye: ["Deja trete", "ok"], rejte: ["Rejte", "er"],
+    kont_manke: ["Kont pa sou Supabase", "er"], kont_doub: ["Kont doub sou Supabase", "er"], solde_negatif: ["Solde negatif (pa antre)", "er"], pa_sipote: ["Pa sipòte", "er"],
+  };
+  function jounal(lis) {
+    SY.log = [...lis.map((r) => ({ ...r, lè: new Date().toLocaleTimeString("fr-FR") })), ...SY.log].slice(0, 300);
+  }
+  function vSync() {
+    const deb = $("deb").value, fen = $("fen").value;
+    let h = `<div class="kat"><h2>Synchro Supabase ↔ baz Airtable mwa yo</h2>
+      <div class="note">Peryòd : ${fd(deb)} → ${fd(fen)} (chanje l anlè a). Synchro a kòmanse 11/11/2026. Tranzaksyon Supabase yo ale nan Airtable sèlman lè Kès la valide yo.
+      Liy Airtable yo (kont 5 ajan sync yo + Grandon ; solde negatif ak kont doub pa antre) : depo yo antre sou Supabase <b>an atant</b> pou Kès la ; retrè, frè ak Grandon se <b>alèt</b> : yon admin/manadjè dwe apwouve yo.</div></div>`;
+    // ---- A) Supabase → Airtable
+    h += `<div class="kat"><div class="row" style="justify-content:space-between"><h2>1 · Supabase → Airtable</h2>
+      <div class="row noprint"><button id="syChe">Chèche</button><button class="pri" id="syVoye" disabled>Voye sa ki chwazi yo</button></div></div><div id="syA" class="note">Klike « Chèche ».</div></div>`;
+    // ---- B) Airtable → Supabase
+    h += `<div class="kat"><div class="row" style="justify-content:space-between"><h2>2 · Airtable → Supabase</h2>
+      <div class="row noprint"><button id="syLi">Li Airtable</button></div></div><div id="syB" class="note">Klike « Li Airtable ».</div></div>`;
+    h += `<div class="kat"><h2>Jounal</h2><div id="syLog">${logHtml()}</div></div>`;
+    $("vi").innerHTML = h;
+    $("syChe").onclick = chercheSb; $("syVoye").onclick = voyeSb; $("syLi").onclick = liAt;
+    if (SY.sb) rannSb(); if (SY.at) rannAt();
+  }
+  // ===== Onglè « Kont » : sinkronizasyon otomatik kont yo (fonksyon sync-kont, chak 2 è + bouton) =====
+  const SK = { eta: null, filt: "pare", rech: "" };
+  const SK_ST = { pare: ["Pare (simulasyon)", "av"], kreye: ["Kreye", "ok"], deja: ["Deja sou Supabase", "ok"], bloke: ["Bloke : kont epay manke", "av"], ere: ["Erè", "er"], atant: ["An atant (Airtable pa konplè)", "av"], mete_apa: ["Mete apa", "er"] };
+  async function chajeSkont() {
+    const { data, error } = await sb.rpc("sync_kont_eta");
+    if (error) throw new Error(error.message);
+    SK.eta = data;
+  }
+  async function vSkont() {
+    $("vi").innerHTML = `<div class="kat"><div class="note">Ap chaje…</div></div>`;
+    try { await chajeSkont(); } catch (e) { $("vi").innerHTML = `<div class="kat"><div class="err">${esc(e.message)}</div></div>`; return; }
+    rannSkont();
+  }
+  function rannSkont() {
+    const E = SK.eta || {}, kr = E.kredi || {}, j0 = (E.journal || [])[0];
+    const tz0 = ((E.journal || []).find((j) => j.rezilta && j.rezilta.tranz && j.rezilta.tranz.total != null) || {}).rezilta?.tranz;
+    const kp = (l, v, s, c = "") => `<div class="k ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+    let h = `<div class="kat"><div class="row" style="justify-content:space-between"><h2>Sinkronizasyon kont yo · Airtable ↔ Supabase</h2>
+      <div class="row noprint"><button id="skRf">Rafrechi</button><button class="pri" id="skGo">⟳ Lanse kounya</button></div></div>
+      <div class="note">Li mache otomatikman chak 2 è. <b>Kredi</b> : Airtable → Supabase (yon kredi monte lè kont epay kliyan an sou Supabase).
+      <b>Kont epay nouvo</b> : Supabase → Airtable « Compte Epargne », ak menm kòd Supabase la.
+      ${E.ekri_airtable ? `<span class="chip ok">Ekriti Airtable aktive</span>` : `<span class="chip av">Simulasyon : anyen pa ekri nan Airtable</span>`}
+      ${E.kreye_kredi ? `<span class="chip ok">Kreyasyon kredi aktive</span>` : `<span class="chip av">Simulasyon : kredi pa kreye sou Supabase</span>`}
+      ${j0 ? ` · Dènye fwa : ${esc(new Date(j0.le).toLocaleString("fr-FR"))} (${j0.sous === "cron" ? "otomatik" : "bouton"})` : ""}</div>
+      <div class="note" style="margin-top:8px"><b>Sèlman ajan ki sou app la</b> (non kolektè Airtable) : ${(E.ajan || "").split(",").filter((x) => x.trim()).map((x) => `<span class="chip ok">${esc(x.trim())}</span>`).join("") || `<span class="chip er">okenn : anyen p ap sinkronize</span>`}
+      <button id="skAj" class="noprint" style="margin-left:6px">Chanje lis la</button>
+      ${E.epay_lot_ajan ? `<br>${E.epay_lot_ajan} kont epay san kòd Airtable ki kreye pa lòt moun (admin…) p ap voye.` : ""}</div><div id="skMsg"></div></div>`;
+    h += `<div class="kpi">${kp("Kredi kreye", kr.kreye || 0, "pa sinkronizasyon an", "ok")}${kr.pare ? kp("Kredi pare", kr.pare, "ta kreye (simulasyon)", "av") : ""}${kp("Kredi bloke", kr.bloke || 0, "kont epay poko sou Supabase", "av")}
+      ${kp("Kredi an erè", kr.ere || 0, "pou korije nan Airtable", "er")}${kp("Deja sou Supabase", kr.deja || 0, "pa gen anyen pou fè", "ok")}
+      ${kp("Kont epay pou voye", E.epay_atant || 0, "Supabase → Airtable", "ak")}
+      ${E.mete_ajou_atant != null ? kp("Chanjman pou rekopye", E.mete_ajou_atant, "kont deja sou Airtable", E.mete_ajou_atant ? "av" : "ok") : ""}
+      ${tz0 ? kp("Tranzaksyon pou voye", Math.max(0, (tz0.total || 0) - (tz0.voye || 0) - (tz0.konekte || 0)), "kont epay sa yo → baz mwa (" + (tz0.mod === "ekri" ? "otomatik" : "simulasyon") + ")", (tz0.total || 0) - (tz0.voye || 0) - (tz0.konekte || 0) > 0 ? "av" : "ok") : ""}</div>`;
+    if (tz0 && (tz0.detay || []).length) {
+      h += `<div class="kat"><h2>Tranzaksyon · kont epay → baz mwa Airtable</h2><div class="note">Dènye pas : ${tz0.voye || 0} voye · ${tz0.konekte || 0} konekte · ${tz0.atant || 0} ap tann kont lan nan baz mwa a · ${tz0.ere || 0} erè${tz0.simile ? ` · ${tz0.simile} simile` : ""}.
+        Tranzaksyon Kès valide yo ale otomatik chak 2 è (menm pwoteksyon kont doub ak onglè Synchro a).</div>
+        <div class="wrap"><table><tr><th>Dat</th><th>Kont</th><th>Tip</th><th>Montan</th><th style="text-align:left">Mesaj</th></tr>
+        ${tz0.detay.map((x) => `<tr><td>${fd(x.date)}</td><td>${esc(x.kod || "")}</td><td>${esc(x.tip || "")}</td><td>${nf(x.montan)}</td><td style="text-align:left">${x.ok ? `<span class="chip av">${esc(x.mesaj || "")}</span>` : `<span class="chip er">${esc(x.mesaj || "")}</span>`}</td></tr>`).join("")}</table></div></div>`;
+    }
+    const lis = (E.kredi_lis || []).filter((k) => (SK.filt === "tout" || k.statut === SK.filt) && (!SK.rech || JSON.stringify(k).toLowerCase().includes(SK.rech.toLowerCase())));
+    h += `<div class="kat"><div class="row" style="justify-content:space-between"><h2>Kredi Airtable (${lis.length})</h2>
+      <div class="row noprint"><select id="skF">${["pare", "bloke", "ere", "atant", "kreye", "mete_apa", "tout"].map((k) => `<option value="${k}" ${k === SK.filt ? "selected" : ""}>${k === "tout" ? "Tout" : SK_ST[k][0]}</option>`).join("")}</select>
+      <input id="skQ" placeholder="Chèche kòd, kliyan…" value="${esc(SK.rech)}" style="min-width:180px">
+      ${SK.filt === "mete_apa" ? `<button id="skApa0">Remete nan lis la</button>` : ["pare", "bloke", "ere", "atant"].includes(SK.filt) ? `<button id="skApa1">Mete apa</button>` : ""}</div></div>
+      ${SK.filt === "bloke" ? `<div class="note">Entegre kont epay sa yo nan zouti migrasyon an ; kredi a ap monte otomatikman nan pwochen sinkronizasyon an.</div>` : ""}
+      <div class="wrap"><table><tr><th></th><th>Kredi</th><th>Kont epay</th><th>Kliyan</th><th>Montan</th><th>Rès (Airtable)</th><th>Kolektè</th><th>Estati</th><th style="text-align:left">Mesaj</th></tr>
+      ${lis.slice(0, 300).map((k) => `<tr><td><input type="checkbox" data-skr="${esc(k.rec)}"></td><td>${esc(k.kod)}</td><td>${esc(k.ep || "")}</td><td style="text-align:left">${esc(k.kliyan)}</td>
+        <td>${k.montant != null ? nf(k.montant) : ""}</td><td>${k.restant != null ? nf(k.restant) : ""}</td><td>${esc(k.kolekte || "")}</td>
+        <td><span class="chip ${SK_ST[k.statut]?.[1] || ""}">${esc(SK_ST[k.statut]?.[0] || k.statut)}</span></td><td style="text-align:left;white-space:normal">${esc(k.mesaj || "")}</td></tr>`).join("")}</table></div>
+      ${lis.length > 300 ? `<div class="note">300 premye yo sèlman (chèche pou jwenn lòt yo).</div>` : ""}</div>`;
+    const ep = E.epay_lis || [];
+    h += `<div class="kat"><h2>Kont epay voye nan Airtable (${ep.length})</h2><div class="wrap"><table><tr><th>Kont</th><th>Estati</th><th>Eseye</th><th>Lè</th><th style="text-align:left">Mesaj</th></tr>
+      ${ep.map((e) => `<tr><td>${esc(e.no_compte)}</td><td><span class="chip ${e.statut === "voye" ? "ok" : e.statut === "ere" ? "er" : "av"}">${esc(e.statut)}</span></td><td>${e.essais}</td>
+        <td>${esc(new Date(e.le).toLocaleString("fr-FR"))}</td><td style="text-align:left;white-space:normal">${esc(e.mesaj || "")}</td></tr>`).join("")}</table></div></div>`;
+    if (E.mete_ajou_lis) {
+      const ma = E.mete_ajou_lis, mk = E.manke_lis || [];
+      const paAjan = mk.reduce((o, x) => { o[x.ajan || "?"] = (o[x.ajan || "?"] || 0) + 1; return o; }, {});
+      h += `<div class="kat"><h2>Mete ajou · chan kliyan rekopye sou Airtable</h2>
+        <div class="note">Lè yon ajan ranpli oswa chanje enfòmasyon yon kliyan sou Supabase (non, telefòn, lieu de travail, sèks, foto…), chan sa a rekopye sou liy Airtable kont lan nan pwochen sinkronizasyon an.
+        Sèlman chan ki chanje yo pati ; yon chan ki vin vid sou Supabase pa efase Airtable.
+        ${E.mete_ajou_atant ? `<span class="chip av">${E.mete_ajou_atant} kont ap tann</span>` : `<span class="chip ok">Anyen pa an reta</span>`}</div>
+        <div class="wrap"><table><tr><th>Lè</th><th>Sous</th><th>Kont</th><th>Rezilta</th><th style="text-align:left">Chan</th></tr>
+        ${ma.map((m) => `<tr><td>${esc(new Date(m.le).toLocaleString("fr-FR"))}</td><td>${m.sous === "cron" ? "otomatik" : "bouton"}</td><td>${esc(m.kod || "")}</td>
+          <td><span class="chip ${m.ok ? "ok" : "er"}">${m.ok ? (m.mesaj ? "Simulasyon" : "Mete ajou") : "Erè"}</span></td>
+          <td style="text-align:left;white-space:normal">${esc((m.chan || []).join(", "))}${m.ok ? "" : ` · ${esc(m.mesaj || "")}`}</td></tr>`).join("") || `<tr><td colspan="5"><div class="note">Okenn chanjman poko rekopye.</div></td></tr>`}</table></div>
+        <h3 style="margin-top:14px">Kont sou Airtable ki manke enfòmasyon sou Supabase (${mk.length})</h3>
+        <div class="note">Ajan an dwe ouvri kliyan an nan app la epi ranpli chan yo ; yo ap monte sou Airtable otomatikman.
+        ${Object.entries(paAjan).map(([a, n]) => `<span class="chip av">${esc(a)} : ${n}</span>`).join(" ")}</div>
+        ${mk.length ? `<div class="wrap"><table><tr><th>Kont</th><th>Ajan</th><th style="text-align:left">Sa ki manke</th></tr>
+        ${mk.map((x) => `<tr><td>${esc(x.kod)}</td><td>${esc(x.ajan || "")}</td><td style="text-align:left">${(x.manke || []).map((c) => `<span class="chip er">${esc(c)}</span>`).join(" ")}</td></tr>`).join("")}</table></div>` : ""}</div>`;
+    }
+    h += `<div class="kat"><h2>Jounal (20 dènye)</h2><div class="wrap"><table><tr><th>Lè</th><th>Sous</th><th>Kredi</th><th>Epay</th><th>Mete ajou</th><th>Tranzaksyon</th><th>Dire</th></tr>
+      ${(E.journal || []).map((j) => { const r = j.rezilta || {}, k = r.kredi || {}, e = r.epay || {}, m = r.mete_ajou || {}, z = r.tranz || {};
+        return `<tr><td>${esc(new Date(j.le).toLocaleString("fr-FR"))}</td><td>${j.sous === "cron" ? "otomatik" : "bouton"}</td>
+          <td style="text-align:left">${k.erè ? `<span class="chip er">${esc(k.erè)}</span>` : k.li != null ? `${k.li} li · ${k.kreye} kreye${k.pare ? ` · ${k.pare} pare` : ""} · ${k.bloke} bloke · ${k.ere} erè` : ""}</td>
+          <td style="text-align:left">${e.erè ? `<span class="chip er">${esc(e.erè)}</span>` : e.total != null ? `${e.mod} · ${e.total} · ${e.voye} voye · ${e.konekte} konekte · ${e.ere} erè` : ""}</td>
+          <td style="text-align:left">${m.erè ? `<span class="chip er">${esc(m.erè)}</span>` : m.total != null ? `${m.mete_ajou} mete ajou${m.ere ? ` · ${m.ere} erè` : ""}` : ""}</td>
+          <td style="text-align:left">${z.erè ? `<span class="chip er">${esc(z.erè)}</span>` : z.total != null ? `${z.mod} · ${z.total} · ${z.voye} voye · ${z.konekte} konekte${z.atant ? ` · ${z.atant} ap tann` : ""}${z.simile ? ` · ${z.simile} simile` : ""} · ${z.ere} erè` : ""}</td><td>${r.dire_s ?? ""} s</td></tr>`; }).join("")}</table></div></div>`;
+    $("vi").innerHTML = h;
+    $("skRf").onclick = vSkont;
+    $("skGo").onclick = lanseSkont;
+    $("skAj").onclick = async () => {
+      const v = prompt("Non kolektè Airtable ajan ki sou app la, separe pa vigil :", E.ajan || "");
+      if (v === null) return;
+      const { error } = await sb.rpc("sync_kont_ajan_mete", { p_lis: v });
+      if (error) { $("skMsg").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+      vSkont();
+    };
+    $("skF").onchange = (e) => { SK.filt = e.target.value; rannSkont(); };
+    $("skQ").onchange = (e) => { SK.rech = e.target.value.trim(); rannSkont(); };
+    const apa = async (mete) => {
+      const recs = [...document.querySelectorAll("[data-skr]:checked")].map((c) => c.dataset.skr);
+      if (!recs.length) return;
+      const { error } = await sb.rpc("sync_kont_kredi_mete_apa", { p_recs: recs, p_mete: mete });
+      if (error) { $("skMsg").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+      vSkont();
+    };
+    if ($("skApa1")) $("skApa1").onclick = () => apa(true);
+    if ($("skApa0")) $("skApa0").onclick = () => apa(false);
+  }
+  async function lanseSkont() {
+    const b = $("skGo"); b.disabled = true; $("skMsg").innerHTML = `<div class="note">Sinkronizasyon an ap travay (kèk segonn)…</div>`;
+    try {
+      const { data: s } = await sb.auth.getSession();
+      if (!s.session) throw new Error("Sesyon an fini : konekte ankò");
+      const r = await fetch(ENV[envK].url + "/functions/v1/sync-kont", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.session.access_token, apikey: ENV[envK].key },
+        body: JSON.stringify({ aksyon: "tout" }),
+      });
+      const j = await r.json().catch(() => ({ error: "Repons envalid (" + r.status + ")" }));
+      if (!r.ok || j.error) throw new Error(j.error || "Erè " + r.status);
+      await chajeSkont(); rannSkont();
+      const k = j.kredi || {}, e = j.epay || {}, m = j.mete_ajou || {}, z = j.tranz || {};
+      $("skMsg").innerHTML = `<div class="note"><span class="chip ok">Fini</span> Kredi : ${k.erè ? esc(k.erè) : `${k.kreye} kreye${k.pare ? `, ${k.pare} pare (simulasyon)` : ""}, ${k.bloke} bloke, ${k.ere} erè`} · Epay : ${e.erè ? esc(e.erè) : `${e.voye || 0} voye, ${e.konekte || 0} konekte, ${e.simile || 0} simile, ${e.ere || 0} erè`}${m.total != null ? ` · Mete ajou : ${m.erè ? esc(m.erè) : `${m.mete_ajou || 0} kont${m.ere ? `, ${m.ere} erè` : ""}`}` : ""}${z.total != null || z.erè ? ` · Tranzaksyon : ${z.erè ? esc(z.erè) : `${z.voye || 0} voye, ${z.konekte || 0} konekte${z.simile ? `, ${z.simile} simile` : ""}${z.atant ? `, ${z.atant} ap tann` : ""}, ${z.ere || 0} erè (rete ${Math.max(0, z.total - z.trete)})`}` : ""} · ${j.dire_s} s</div>`;
+    } catch (e) { $("skMsg").innerHTML = `<div class="err">${esc(e.message)}</div>`; b.disabled = false; }
+  }
+  function logHtml() {
+    return SY.log.length ? `<div class="wrap"><table><tr><th>Lè</th><th>Rezilta</th><th>Mesaj</th></tr>${SY.log.map((r) => `<tr><td>${esc(r.lè)}</td><td>${r.ok ? '<span class="chip ok">OK</span>' : '<span class="chip er">Erè</span>'}</td><td style="text-align:left;white-space:normal">${esc(r.kod || r.id || r.rec || "")} · ${esc(r.mesaj || "")}</td></tr>`).join("")}</table></div>` : `<div class="note">Anyen poko fèt.</div>`;
+  }
+  async function chercheSb() {
+    $("syA").innerHTML = `<div class="note">Ap chèche…</div>`;
+    const { data, error } = await sb.rpc("rapw_sync_lis", { p_deb: $("deb").value, p_fen: $("fen").value });
+    if (error) { $("syA").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+    SY.sb = data;
+    // Baz mwa ki poko konfigire : mande fonksyon an chèche yo nan Airtable (« Transactions | <Mwa> <Ane> »)
+    const manke = [...new Set((data.tx || []).filter((t) => !t.rec && !t.v8).map((t) => t.mwa))].filter((m) => !(data.baz || {})[m]);
+    if (manke.length) { try { const r = await fnSync({ aksyon: "baz", mwa: manke }); SY.sb.baz = { ...(SY.sb.baz || {}), ...Object.fromEntries(Object.entries(r.baz || {}).filter(([, v]) => v)) }; } catch (_) {} }
+    rannSb();
+  }
+  function rannSb() {
+    const tx = SY.sb.tx || [], poko = tx.filter((t) => !t.rec && !t.v8);
+    const kol = (t) => t.kr ? (t.tip === "KP" ? "Penalites (kredi)" : "Credit") : t.gr ? "Grandon" : t.tip === "FL" ? (t.fre === "Frais service" ? (t.regim === "nouveau" ? "Frais Nouveau" : "Frais Auto") : t.fre) : TIP_L[t.tip] || t.tip;
+    let h = `<div class="note">${tx.length} tranzaksyon valide · <b>${poko.length} poko nan Airtable</b> · ${tx.length - poko.length} deja ladan l${SY.sb.an_atant ? ` · ${SY.sb.an_atant} depo poko valide pa Kès (yo p ap ale toutotan yo pa valide)` : ""}${SY.sb.an_atant_kr ? ` · ${SY.sb.an_atant_kr} peman kredi poko valide` : ""}</div>`
+      + `<div class="note">Kredi : peman ak penalite kredi klasik (kont A-SC) ale nan kolòn « Credit » / « Penalites » ak « Versement Declare ».${SY.sb.kr_san_kod ? ` <span class="chip av">${SY.sb.kr_san_kod} peman kredi san kòd A-SC</span> (kont kredi a poko gen kòd Airtable : yo pa ka ale).` : ""}</div>`;
+    const bazManke = [...new Set(poko.map((t) => t.mwa))].filter((m) => !(SY.sb.baz || {})[m]);
+    if (bazManke.length) h += `<div class="err">Baz Airtable mwa ${bazManke.join(", ")} poko egziste nan Airtable (non « Transactions | Dec 2026 » pa egzanp). Depi ekip data a kreye l, zouti a ap jwenn li pou kont li.</div>`;
+    // Filt : sèlman sa ki poko nan Airtable (pa defo lè gen), oswa tout
+    const fA = SY.fA || (poko.length ? "poko" : "tout");
+    if (tx.length) h += `<div class="row noprint" style="gap:8px;margin:8px 0">${[["poko", `Poko sinkronize (${poko.length})`], ["deja", `Deja nan Airtable (${tx.length - poko.length})`], ["tout", `Tout (${tx.length})`]]
+      .map(([k, l]) => `<button class="${k === fA ? "pri" : ""}" data-fa="${k}">${l}</button>`).join("")}</div>`;
+    const lis = (fA === "poko" ? poko : fA === "deja" ? tx.filter((t) => t.rec || t.v8) : [...poko, ...tx.filter((t) => t.rec || t.v8)]);
+    if (tx.length && !lis.length) h += `<div class="note okc">${fA === "poko" ? "✓ Tout tranzaksyon valide yo deja nan Airtable." : "Anyen."}</div>`;
+    if (lis.length) {
+      h += `<div class="wrap"><table><tr><th><input type="checkbox" id="syTout" ${lis.some((t) => !t.rec && !t.v8) ? "" : "disabled"}></th><th>Dat</th><th>Kont</th><th>Kliyan</th><th>Kolòn Airtable</th><th>Montan</th><th>Solde</th><th>Kolektè</th><th>Estati</th></tr>`;
+      for (const t of lis) {
+        const st = t.rec ? '<span class="chip ok">nan Airtable</span>' : t.v8 ? '<span class="chip ok">voye pa v8</span>' : '<span class="chip av">poko</span>';
+        h += `<tr${!t.rec && !t.v8 ? ' class="poko"' : ""}><td>${!t.rec && !t.v8 ? `<input type="checkbox" class="syC" value="${t.id}">` : ""}</td><td>${fd(t.date)}</td><td>${esc(t.kod)}</td><td style="text-align:left">${esc(t.kliyan)}</td>
+          <td style="text-align:left">${esc(kol(t))}</td><td>${nf(t.montant)}</td><td>${t.kr ? (t.vesman != null ? `<span class="mut">vèsman</span> ${nf(t.vesman)}` : "—") : nf(t.solde)}</td><td style="text-align:left">${t.kolekte ? esc(t.kolekte) : '<span class="chip av" title="Itilizatè Supabase sa a pa konekte ak yon non kolektè Airtable : liy lan ap ale san kolektè. Konekte l nan onglè « Ajan Airtable ↔ Supabase ».">san kolektè</span>'}</td><td>${st}</td></tr>`;
+      }
+      h += `</table></div>`;
+    }
+    $("syA").innerHTML = h;
+    $("syA").querySelectorAll("[data-fa]").forEach((b) => (b.onclick = () => { SY.fA = b.dataset.fa; rannSb(); }));
+    const maj = () => { const n = $("syA").querySelectorAll(".syC:checked").length; $("syVoye").disabled = !n; $("syVoye").textContent = n ? `Voye ${n} nan Airtable` : "Voye sa ki chwazi yo"; };
+    $("syA").querySelectorAll(".syC").forEach((c) => (c.onchange = maj));
+    if ($("syTout")) $("syTout").onchange = (e) => { $("syA").querySelectorAll(".syC").forEach((c) => (c.checked = e.target.checked)); maj(); };
+    maj();
+  }
+  async function voyeSb() {
+    const ids = [...$("syA").querySelectorAll(".syC:checked")].map((c) => c.value);
+    if (!ids.length) return;
+    const chwa = (SY.sb.tx || []).filter((t) => ids.includes(t.id));
+    const kol = (t) => t.kr ? (t.tip === "KP" ? "Penalites (kredi)" : "Credit") : t.gr ? "Grandon" : t.tip === "FL" ? (t.fre === "Frais service" ? (t.regim === "nouveau" ? "Frais Nouveau" : "Frais Auto") : t.fre) : TIP_L[t.tip] || t.tip;
+    const r0 = await modal({ tit: `Voye ${ids.length} tranzaksyon nan Airtable ?`, kalite: "av", ok: `Wi, voye ${ids.length}`,
+      mesaj: `Sa ap kreye <b>${ids.length} liy</b> nan baz ofisyèl ${[...new Set(chwa.map((t) => "«Transactions " + ["", "Janv", "Fev", "Mars", "Avril", "Mai", "Juin", "Juil", "Aout", "Sept", "Oct", "Nov", "Dec"][+t.mwa.slice(5)] + " " + t.mwa.slice(0, 4) + "»"))].join(", ")} (Source = Supabase).
+        Si ekip data a te deja antre youn ladan yo, sistèm nan ap konekte l olye l kreye yon lòt.
+        <div class="mod-tot"><span>Total : ${nf(chwa.reduce((a, t) => a + (t.gr && t.tip !== "D" ? -t.montant : t.montant), 0))} G</span></div>`,
+      detay: `<div class="lis"><table><tr><th>Dat</th><th>Kont</th><th>Kolòn</th><th>Montan</th><th>Kolektè</th></tr>${chwa.map((t) => `<tr><td>${fd(t.date)}</td><td>${esc(t.kod)}</td><td style="text-align:left">${esc(kol(t))}</td><td>${nf(t.montant)}</td><td style="text-align:left">${t.kolekte ? esc(t.kolekte) : '<span class="chip av">san kolektè</span>'}</td></tr>`).join("")}</table></div>` });
+    if (!r0.ok) return;
+    $("syVoye").disabled = true;
+    for (let i = 0; i < ids.length; i += PAKE) {
+      $("syVoye").textContent = `Ap voye… ${Math.min(i + PAKE, ids.length)}/${ids.length}`;
+      try { const r = await fnSync({ aksyon: "voye", ids: ids.slice(i, i + PAKE) }); jounal(r.detay || []); }
+      catch (e) { jounal([{ ok: false, mesaj: mesajEre(e) }]); break; }
+    }
+    $("syLog").innerHTML = logHtml();
+    await rezilta("Rezilta voye a", SY.log.slice(0, ids.length));
+    await chercheSb();
+  }
+  async function liAt() {
+    $("syB").innerHTML = `<div class="note">Ap li baz Airtable yo… (sa ka pran yon ti tan)</div>`;
+    try { SY.at = await fnSync({ aksyon: "li", deb: $("deb").value, fen: $("fen").value }); rannAt(); }
+    catch (e) { $("syB").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  }
+  function rannAt() {
+    const ops = SY.at.ops || [];
+    const gwoup = {}; for (const o of ops) (gwoup[o.statut] ||= []).push(o);
+    const kle = (o) => `${o.base}|${o.rec}|${o.kolon}`;
+    SY.atMap = Object.fromEntries(ops.map((o) => [kle(o), o]));
+    let h = `<div class="note">${ops.length} operasyon nan ${new Set(ops.map((o) => o.rec)).size} liy Airtable (${fd(SY.at.deb)} → ${fd(SY.at.fen)}) · ` +
+      Object.entries(ST_AT).map(([k, [l]]) => `${l} : ${(gwoup[k] || []).length}`).join(" · ") + `</div>`;
+    if ((SY.at.erè || []).length) h += `<div class="err">${esc(SY.at.erè.join("\n"))}</div>`;
+    if (SY.at.koupe) h += `<div class="err">Twòp liy : lis la koupe. Chwazi yon peryòd pi kout.</div>`;
+    const tab = (lis, chk) => `<div class="wrap"><table><tr>${chk ? "<th></th>" : ""}<th>Dat</th><th>Kont</th><th>Kliyan</th><th>Kolòn</th><th>Montan</th><th>Solde Airtable</th><th>Kolektè</th></tr>${lis.map((o) =>
+      `<tr>${chk ? `<td><input type="checkbox" class="atC" value="${esc(kle(o))}"></td>` : ""}<td>${fd(o.jou)}</td><td>${esc(o.kod)}</td><td style="text-align:left">${esc(o.non || "")}</td><td style="text-align:left">${esc(o.kolon)}${o.alet ? ' <span class="chip av">alèt</span>' : ""}</td><td>${nf(o.m)}</td><td>${nf(o.solde)}</td><td style="text-align:left">${esc(o.kolekte)}</td></tr>`).join("")}</table></div>`;
+    const nouvo = gwoup.nouvo || [];
+    const depo = nouvo.filter((o) => !o.alet), alet = nouvo.filter((o) => o.alet);
+    h += `<h2 style="margin-top:12px">Depo pou antre sou Supabase (${depo.length})</h2><div class="note">Yo ap antre <b>an atant</b> : Kès la ap valide yo.</div>`;
+    h += depo.length ? tab(depo, true) + `<div class="row noprint" style="margin-top:6px"><button class="pri" data-ak="enpote" data-gr="d">Enpote sa ki chwazi yo</button><button data-ak="rejte" data-gr="d">Rejte</button></div>` : `<div class="note okc">Okenn</div>`;
+    h += `<h2 style="margin-top:12px">Alèt : bezwen apwouve (${alet.length})</h2><div class="note">Retrè, frè ak Grandon ki pase pa Airtable. Verifye yo anvan : yo antre <b>konfime</b> sou Supabase (depo Grandon an atant).</div>`;
+    h += alet.length ? tab(alet, true) + `<div class="row noprint" style="margin-top:6px"><button class="pri" data-ak="apwouve" data-gr="a">Apwouve epi enpote</button><button data-ak="rejte" data-gr="a">Rejte</button></div>` : `<div class="note okc">Okenn</div>`;
+    const deja = gwoup.deja || [];
+    h += `<h2 style="margin-top:12px">Deja sou Supabase (${deja.length})</h2><div class="note">Menm kont, kolòn, montan, jou : se menm tranzaksyon an. Konekte yo pou yo pa parèt ankò (pa gen anyen ki kreye).</div>`;
+    h += deja.length ? tab(deja, true) + `<div class="row noprint" style="margin-top:6px"><button data-ak="konekte" data-gr="k">Konekte sa ki chwazi yo</button></div>` : `<div class="note okc">Okenn</div>`;
+    for (const k of ["kont_manke", "kont_doub", "solde_negatif", "pa_sipote"]) {
+      const l = gwoup[k] || [];
+      if (l.length) h += `<h2 style="margin-top:12px">${ST_AT[k][0]} (${l.length})</h2><div class="note">${({ kont_manke: "Kont sa yo pa sou Supabase : tranzaksyon yo rete nan Airtable sèlman.", kont_doub: "Plizyè kont Supabase gen menm nimewo : pa gen anyen ki antre otomatikman, trete yo alamen.", solde_negatif: "Solde Airtable la negatif : liy sa yo pa antre sou Supabase. Korije yo nan Airtable." })[k] || "Kolòn sa yo (Virement, Retour) dwe trete alamen."}</div>` + tab(l, false);
+    }
+    const tr = (gwoup.lye || []).length + (gwoup.rejte || []).length;
+    if (tr) h += `<div class="note" style="margin-top:10px">${tr} operasyon deja trete (enpote, konekte oswa rejte) pa parèt anlè a.</div>`;
+    $("syB").innerHTML = h;
+    // Chak seksyon gen pwòp kaz li : bouton an pran sa ki chwazi nan menm seksyon an
+    $("syB").querySelectorAll("button[data-ak]").forEach((b) => (b.onclick = () => aksyonAt(b)));
+  }
+  async function aksyonAt(b) {
+    const blok = b.parentElement.previousElementSibling;
+    const chwa = [...blok.querySelectorAll(".atC:checked")].map((c) => SY.atMap[c.value]).filter(Boolean);
+    if (!chwa.length) return mesaj("Pa gen anyen chwazi", "Make omwen yon liy anvan.", "in");
+    const ak = b.dataset.ak;
+    let rezon = "";
+    const lisH = `<div class="lis"><table><tr><th>Dat</th><th>Kont</th><th>Kolòn</th><th>Montan</th><th>Kolektè</th></tr>${chwa.map((o) => `<tr><td>${fd(o.jou)}</td><td>${esc(o.kod)}</td><td style="text-align:left">${esc(o.kolon)}</td><td>${nf(o.m)}</td><td style="text-align:left">${esc(o.kolekte)}</td></tr>`).join("")}</table></div>`;
+    const tot = `<div class="mod-tot"><span>${chwa.length} operasyon · ${nf(chwa.reduce((a, o) => a + o.m, 0))} G</span></div>`;
+    const TX = {
+      enpote: { tit: `Enpote ${chwa.length} depo sou Supabase ?`, kalite: "in", ok: "Wi, enpote", mesaj: "Depo sa yo ap antre sou Supabase <b>an atant</b> : Kès la ap valide yo." + tot },
+      apwouve: { tit: `Apwouve ${chwa.length} alèt ?`, kalite: "av", ok: "Wi, mwen verifye yo · apwouve", mesaj: "Operasyon sa yo (retrè, frè, Grandon) pase pa Airtable. Lè w apwouve yo, yo antre sou Supabase <b>touswit</b> (depo Grandon an atant pou Kès). Asire w ou verifye yo." + tot },
+      konekte: { tit: `Konekte ${chwa.length} liy ?`, kalite: "in", ok: "Wi, konekte", mesaj: "Liy Airtable sa yo se menm tranzaksyon ak sa ki deja sou Supabase. Pa gen anyen ki ap kreye : yo jis p ap parèt ankò." + tot },
+      rejte: { tit: `Rejte ${chwa.length} operasyon ?`, kalite: "er", ok: "Rejte", danje: true, antre: { plas: "Poukisa ? (ex: erè ekip data, doub…)", obligatwa: true },
+        mesaj: "Operasyon sa yo p ap janm antre sou Supabase. Ekri rezon an :" + tot },
+    }[ak];
+    const r0 = await modal({ ...TX, detay: lisH });
+    if (!r0.ok) return;
+    if (ak === "rejte") rezon = r0.tèks;
+    b.disabled = true;
+    const body = { aksyon: ak === "apwouve" ? "enpote" : ak, apwouve: ak === "apwouve", rezon,
+      ops: chwa.map((o) => ({ base: o.base, rec: o.rec, kolon: o.kolon, tx: o.tx, kod: o.kod })) };
+    for (let i = 0; i < body.ops.length; i += PAKE) {
+      try { const r = await fnSync({ ...body, ops: body.ops.slice(i, i + PAKE) }); jounal(r.detay || []); }
+      catch (e) { jounal([{ ok: false, mesaj: mesajEre(e) }]); break; }
+    }
+    $("syLog").innerHTML = logHtml();
+    await rezilta({ enpote: "Rezilta enpòtasyon an", apwouve: "Rezilta apwobasyon an", konekte: "Rezilta koneksyon an", rejte: "Rezilta rejè a" }[ak], SY.log.slice(0, chwa.length));
+    await liAt();
+  }
+
+  // ---------- Detay yon ajan ----------
+  function ouvriAjan(k) {
+    const K = st.K;
+    const rubs = RUB.filter(([r]) => K.jous.some((j) => K.A[j]?.[k]?.[r]));
+    let h = `<div class="wrap"><table><tr><th>Jou</th><th>Rubrik</th><th>Supabase valide</th><th>An atant</th><th>Importation</th><th class="imp">Data Importe</th><th>Declaration</th><th>Ekar</th><th></th></tr>`;
+    for (const j of K.jous) for (const [r, l] of rubs) {
+      const c = K.A[j]?.[k]?.[r]; if (!c) continue;
+      const sk = RUB_SB.has(r);
+      const bouton = sk && (doub(c) || Math.round(imp(c) - c.d)) ? `<button data-j="${j}">${doub(c) ? "Doub · wè liy yo" : "Wè liy yo"}</button>` : "";
+      h += `<tr><td>${fd(j)}</td><td style="text-align:left">${esc(l)}</td><td>${sk ? nf(c.s) : "—"}</td><td>${sk ? nf(c.sa) : "—"}</td><td>${nf(c.i)}</td>
+        <td class="imp">${nf(imp(c))}</td><td>${nf(c.d)}</td>${ekarCel(imp(c), c.d)}<td>${bouton}</td></tr>`;
+    }
+    h += `</table></div>`;
+    const m = Object.entries(K.meta).map(([j, x]) => x[k] && `${fd(j)} : ${[...x[k].non].join(", ")}${x[k].rapo ? ` · Cash deklare ${nf(x[k].cash)} · Encaisse ${nf(x[k].encaisse)}` : " · pa gen rapò"}`).filter(Boolean);
+    h += `<div class="note">${m.map(esc).join("<br>")}</div><div id="liyDet"></div>`;
+    $("dlgT").textContent = k; $("dlgK").innerHTML = h; $("dlg").showModal();
+    $("dlgK").querySelectorAll("[data-j]").forEach((b) => (b.onclick = () => liyYo(k, b.dataset.j)));
+  }
+  // Konpare liy pa liy (kont + rubrik + montan)
+  async function liyYo(k, j) {
+    const box = $("liyDet"); box.innerHTML = `<div class="note">Ap chaje liy yo…</div>`;
+    try {
+      const K = st.K;
+      const uids = Object.entries(K.um).filter(([, v]) => v === k).map(([u]) => u);
+      const nonAt = [...(K.meta[j]?.[k]?.non || [k])];
+      const [s, a] = await Promise.all([sb.rpc("rapw_detay", { p_jou: j, p_uids: uids }), fnReseye({ aksyon: "detay", jou: j, kolekte: nonAt })]);
+      if (s.error) throw new Error(s.error.message);
+      const S = (s.data || []).filter((x) => RUB_SB.has(x.rub) && x.rub !== "solde" && x.rub !== "versement")
+        .map((x) => ({ kont: (x.kod || x.no_compte || "").trim(), rub: x.rub, m: x.rub === "grandon" && x.tip !== "D" ? -x.montan : x.montan, x }));
+      const I = [], D = [];
+      for (const l of a.liy) for (const [r, v] of Object.entries(l.v)) {
+        if (!RUB_SB.has(r)) continue;
+        const o = { kont: String(l.kont || "").trim(), rub: r, m: v, l };
+        o.nivo = l.doub && l.doub[r] ? l.doub[r].nivo || "seten" : null;
+        (o.nivo ? D : I).push(o);
+      }
+      const t = (lst) => lst.length ? `<div class="wrap lis2"><table><tr><th>Kont</th><th>Rubrik</th><th>Montan</th><th>Solde</th><th class="tl">Kliyan</th></tr>${lst.map((o) => `<tr><td>${esc(o.kont)}${o.nivo ? ` <span class="chip ${o.nivo === "seten" ? "er" : "av"}">${o.nivo === "seten" ? "doub" : "posib"}</span>` : ""}</td><td>${esc(RUB_L[o.rub] || o.rub)}</td><td>${nf(o.m)}</td><td>${o.x ? nf(o.x.solde) : nf(o.l.solde)}</td><td class="tl">${o.x ? esc(o.x.kliyan) + (o.x.st === "pending" ? ' <span class="chip av">an atant</span>' : "") : esc(o.l.non || "") + (o.l.erronees ? ' <span class="chip er">Erronees</span>' : "")}</td></tr>`).join("")}</table></div>` : `<div class="note okc">Okenn</div>`;
+      const sòmM = (l) => nf(l.reduce((x, o) => x + o.m, 0));
+      box.innerHTML = `<h2 style="margin-top:14px">Liy yo · ${fd(j)}</h2>
+        <div class="kat" style="border-color:var(--er)"><h2 style="color:var(--er)">Doub : nan Importation Globale MEN deja sou app la (${D.length} · ${sòmM(D)} G)</h2>
+          <div class="note">Menm kont, menm rubrik, menm montan, menm jou ak yon tranzaksyon Supabase (kèlkeswa ajan ki te antre l sou app la). <span class="chip er">doub</span> = solde a menm tou (sèten) · <span class="chip av">posib</span> = solde a diferan oswa li manke. Yo konte 2 fwa nan Data Importe.</div>${t(D)}</div>
+        <div class="kol3"><div><h2 class="mut">Sou Supabase · ajan sa a (${S.length} · ${sòmM(S)} G)</h2>${t(S)}</div>
+        <div><h2 class="mut">Nan Importation Globale · lòt liy (${I.length} · ${sòmM(I)} G)</h2>${t(I)}</div></div>
+        ${a.koupe ? '<div class="err">Twòp liy : lis Importation an koupe.</div>' : ""}`;
+    } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  }
+  $("dlgF").onclick = () => $("dlg").close();
+
+  // ---------- Onglè, CSV, enprime ----------
+  document.querySelectorAll("#tabs [data-t]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.t; rann(); sove(); }));
+  $("gwoupe").onchange = rann;
+  $("ajFilt").onchange = (e) => { st.ajanSel = e.target.value || null; rann(); sove(); };
+  $("enprime").onclick = () => (st.tab === "rapo" ? enprimeRapo() : window.print());
+  $("csv").onclick = () => {
+    const t = $("vi").querySelector("table"); if (!t) return;
+    const rows = [...$("vi").querySelectorAll("table")].flatMap((tb) => [...tb.rows].map((r) => [...r.cells].map((c) => '"' + c.innerText.replace(/"/g, '""').replace(/\s+/g, " ").trim() + '"').join(";")));
+    const blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `rapwochman-${st.tab}-${$("deb").value}_${$("fen").value}.csv`; a.click();
+  };
+
+  kòmanse();
+})();
+</script>
+</body>
+</html>
