@@ -154,8 +154,8 @@ dialog .ko{padding:16px 18px;max-height:75vh;overflow:auto}
   .kpi{grid-template-columns:repeat(2,1fr);gap:10px}.kpi .v{font-size:19px}
 }
 </style>
-<link rel="stylesheet" href="../assets/teme.css?v=20261216g">
-<script src="../assets/akey.js?v=20261216g"></script>
+<link rel="stylesheet" href="../assets/teme.css?v=20261216h">
+<script src="../assets/akey.js?v=20261216h"></script>
 <style>
 /* entegrasyon nan Système de transition */
 body:has(#login:not([hidden])) .topbar{display:none}
@@ -163,10 +163,10 @@ body:has(#login:not([hidden])) .topbar{display:none}
 #login .lg-form form{display:block}
 #login .lg-form label{display:block}
 .topbar button{min-height:0}
-main{max-width:1180px}
+main{max-width:1180px} #vi th{white-space:normal;vertical-align:bottom} #vi th,#vi td{padding-left:9px;padding-right:9px} #vi td.ekar,#vi td.avc,#vi td.okc{white-space:nowrap}
 .tabs#tabs{margin-top:0}
 tr.klik{cursor:pointer} tr.klik:hover td{background:var(--pri-t)!important} tr.klik.ouv td{background:var(--pri-t);font-weight:600}
-tr.klik .chv{display:inline-block;width:14px;color:var(--pri)}
+tr.klik .chv{color:var(--pri);font-weight:700;margin-left:4px}
 tr.sub td{background:#f7fafb;font-size:13px;border-bottom-color:#edf2f4} tr.sub td:first-child{padding-left:34px}
 tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
 .neg{color:var(--er)} tr.sub-tet td{padding-top:8px;padding-bottom:8px;color:var(--mut);font-size:12.5px;text-align:left!important}
@@ -183,8 +183,8 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
 </head>
 <body>
 <div class="topbar"><div class="topin">
-  <a class="logo" href="../?v=20261216g"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
-  <nav class="tabs"><a href="../?v=20261216g">Épargne</a><a href="../grandon/?v=20261216g">Grandon</a><a href="../kredi/?v=20261216g">Crédit</a><a href="../jounen/?v=20261216g">Journée agent</a><a href="./?v=20261216g" class="on" aria-current="page">Rapprochement</a></nav>
+  <a class="logo" href="../?v=20261216h"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></span><span class="ln"><b>Système de transition</b><small>Service Contrôle · Bwat Sekrèm</small></span></a>
+  <nav class="tabs"><a href="../?v=20261216h">Épargne</a><a href="../grandon/?v=20261216h">Grandon</a><a href="../kredi/?v=20261216h">Crédit</a><a href="../jounen/?v=20261216h">Journée agent</a><a href="./?v=20261216h" class="on" aria-current="page">Rapprochement</a></nav>
   <div class="moun"><span class="av" id="mAv"></span><span class="mn"><b id="mNon"></b><small id="mWol"></small></span><button class="ghost" id="btnOut" hidden>Déconnexion</button></div>
 </div></div>
 <span id="envChip" hidden></span><select id="env" hidden><option value="prod">prod</option></select><span id="moun" hidden></span>
@@ -226,6 +226,7 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
 
     <div class="tabs noprint" id="tabs">
       <button data-t="jeneral" class="on">Résumé</button>
+      <button data-t="ajan">Par agent</button>
       <button data-t="koresp">Agents</button>
       <span class="aksyon"><button id="csv">⤓ CSV</button><button id="enprime">⎙ Imprimer</button></span>
     </div>
@@ -294,7 +295,7 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
       const x = JSON.parse(sessionStorage.getItem(KLE_SOVE()) || "null");
       if (!x || Date.now() - x.lè > 12 * 3600e3) return false;
       $("deb").value = x.deb; $("fen").value = x.fen; $("gwoupe").checked = x.gwoupe !== false;
-      st.done = x.done; st.imp = x.imp || {}; st.err = x.err || []; st.tab = x.tab === "koresp" ? "koresp" : "jeneral"; st.rubAjan = x.rubAjan || "depot"; st.sekEkar = !!x.sekEkar; st.ajanSel = x.ajanSel || null; st.alias = x.alias || {};
+      st.done = x.done; st.imp = x.imp || {}; st.err = x.err || []; st.tab = ["koresp", "ajan"].includes(x.tab) ? x.tab : "jeneral"; st.rubAjan = x.rubAjan || "depot"; st.sekEkar = !!x.sekEkar; st.ajanSel = x.ajanSel || null; st.alias = x.alias || {};
       $("eta").textContent = st.done ? `Chargé : ${fd(x.deb)} → ${fd(x.fen)} (mémorisé depuis ${new Date(x.lè).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · cliquez sur « Charger » pour actualiser)` : "";
       return true;
     } catch (_) { return false; }
@@ -689,7 +690,7 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
     };
   }
   function rann() {
-    if (st.tab !== "koresp") st.tab = "jeneral"; // paj ki rete : Résumé, Agents
+    if (!["koresp", "ajan"].includes(st.tab)) st.tab = "jeneral"; // paj ki rete : Résumé, Par agent, Agents
     document.querySelectorAll("#tabs [data-t]").forEach((b) => b.classList.toggle("on", b.dataset.t === st.tab));
     if (st.tab === "sync") return vSync();
     if (st.tab === "skont") return vSkont();
@@ -758,18 +759,20 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
     </div>`;
     h += `<div class="kat"><h2>Total général · ${st.ajanSel ? esc(st.ajanSel) : "tous les agents"}</h2><div class="wrap"><table>${antet("Rubrique")}`;
     for (const x of rows) {
-      const ouv = st.rubOuv === x.r;
-      h += liy(`<span class="chv">${ouv ? "▾" : "▸"}</span> ${esc(x.l)}`, x.t, x.r, `class="klik${ouv ? " ouv" : ""}" data-rub="${x.r}" title="Cliquer pour voir les agents de cette rubrique"`, x.ekAj);
-      if (ouv) h += detRub(K, x.r);
+      h += liy(`${esc(x.l)} <span class="chv">›</span>`, x.t, x.r, `class="klik" data-rub="${x.r}" title="Cliquer pour ouvrir cette rubrique dans « Par agent »"`, x.ekAj);
     }
     h += `</table></div><div class="note"><b>Données importées</b> = Supabase validé + Supabase en attente + Importation Globale. <b>Écart</b> = Données importées − Declaration Agent.
       Le montant en <span class="chip er">double</span> correspond aux lignes de l’Importation Globale déjà présentes dans l’application (même compte, même rubrique, même montant, même jour).
       Les copies de l’historique Airtable importées dans Supabase ne sont pas comptées côté Supabase (elles sont déjà dans l’Importation Globale).
       Le signe <span class="chip av">⚠ n agent(s)</span> indique que des agents ont un écart dans la rubrique, même si le total peut être 0 (les écarts se compensent).
-      <b>Cliquez sur une rubrique</b> pour voir le détail par agent (les agents avec écart en premier) ; cliquez sur le nom d’un agent pour filtrer toute la page sur lui.</div></div>`;
+      <b>Cliquez sur une rubrique</b> pour l’ouvrir dans « Par agent » (seulement les agents avec écart si la rubrique en a).</div></div>`;
     $("vi").innerHTML = h;
-    $("vi").querySelectorAll("tr[data-rub]").forEach((tr) => (tr.onclick = () => { st.rubOuv = st.rubOuv === tr.dataset.rub ? null : tr.dataset.rub; rann(); }));
-    $("vi").querySelectorAll("[data-aj]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); st.ajanSel = b.dataset.aj; st.rubOuv = null; rann(); sove(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
+    $("vi").querySelectorAll("tr[data-rub]").forEach((tr) => (tr.onclick = () => {
+      const r = tr.dataset.rub, x = rows.find((y) => y.r === r);
+      st.rubAjan = r; st.tab = "ajan";
+      st.sekEkar = !!(x && (x.ekAj.n || Math.round(imp(x.t) - x.t.d))); // rubrik ki gen pwoblèm : montre ajan ki gen ekar yo sèlman
+      rann(); sove(); window.scrollTo({ top: 0, behavior: "smooth" });
+    }));
   }
   // Detay yon rubrik : chak ajan (sa ki gen ekar an premye)
   function detRub(K, r) {
@@ -795,11 +798,11 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
     const tx = (f) => Object.keys(K.A).reduce((a, j) => a + (r ? (K.A[j][k]?.[r]?.[f] || 0) : Object.values(K.A[j][k] || {}).reduce((b, c) => b + (c[f] || 0), 0)), 0);
     const nd = tx("xs"), np = tx("x") - nd;
     return (K.sbKolekte.has(k) ? ` <span class="chip ok">app</span>` : "")
-      + (nd ? ` <span class="chip er" title="Liy nan Importation Globale ki deja sou app la : menm kont, rubrik, montan, jou EPI menm solde. Yo konte 2 fwa nan Data Importe.">doub ${nf(nd)}</span>` : "")
-      + (np ? ` <span class="chip av" title="Menm kont, rubrik, montan, jou ak yon tranzaksyon app la, men solde a diferan (oswa li manke) : verifye.">posib doub ${nf(np)}</span>` : "")
-      + (err ? ` <span class="chip er" title="Liy make Erronees nan Importation">${err} erè</span>` : "")
-      + (dbl ? ` <span class="chip av" title="Rapò make Doublon">${dbl} doublon</span>` : "")
-      + (!rapo && imp(c) ? ` <span class="chip av" title="Pa gen rapò nan Declaration Agent">san rapò</span>` : "");
+      + (nd ? ` <span class="chip er" title="Lignes de l’Importation Globale déjà dans l’application : même compte, rubrique, montant, jour ET même solde. Comptées 2 fois dans les données importées.">double ${nf(nd)}</span>` : "")
+      + (np ? ` <span class="chip av" title="Même compte, rubrique, montant et jour qu’une transaction de l’application, mais solde différent (ou absent) : à vérifier.">double possible ${nf(np)}</span>` : "")
+      + (err ? ` <span class="chip er" title="Lignes marquées Erronees dans l’Importation">${err} erreur(s)</span>` : "")
+      + (dbl ? ` <span class="chip av" title="Rapport marqué Doublon">${dbl} doublon(s)</span>` : "")
+      + (!rapo && imp(c) ? ` <span class="chip av" title="Aucun rapport dans Declaration Agent">sans rapport</span>` : "");
   }
   function vAjan(K) {
     const r = st.rubAjan, T = totAjan(K, r);
@@ -811,24 +814,24 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
     const opt = RUB.map(([x, l]) => {
       const Tx = x === r ? T : totAjan(K, x);
       const n = Object.values(Tx).filter((c) => (c.s || c.sa || c.i || c.d) && genEk(c)).length;
-      return `<option value="${x}" ${x === r ? "selected" : ""}>${esc(l)}${n ? ` · ${n} ekar` : ""}</option>`;
+      return `<option value="${x}" ${x === r ? "selected" : ""}>${esc(l)}${n ? ` · ${n} écart(s)` : ""}</option>`;
     }).join("");
-    let h = `<div class="kat"><div class="row" style="justify-content:space-between"><h2>Pa ajan · ${esc(RUB_L[r])}</h2>
-      <div class="row noprint" style="gap:10px"><label>Ajan<select id="ekSel">
-        <option value="0" ${st.sekEkar ? "" : "selected"}>Tout ajan (${tout.length})</option>
-        <option value="1" ${st.sekEkar ? "selected" : ""}>Sèlman ajan ki gen ekar (${nEk})</option></select></label>
-      <label>Rubrik<select id="rubSel">${opt}</select></label></div></div><div class="wrap"><table>${antet("Ajan")}`;
+    let h = `<div class="kat"><div class="row" style="justify-content:space-between"><h2>Par agent · ${esc(RUB_L[r])}</h2>
+      <div class="row noprint" style="gap:10px"><label>Agents<select id="ekSel">
+        <option value="0" ${st.sekEkar ? "" : "selected"}>Tous les agents (${tout.length})</option>
+        <option value="1" ${st.sekEkar ? "selected" : ""}>Seulement les agents avec écart (${nEk})</option></select></label>
+      <label>Rubrique<select id="rubSel">${opt}</select></label></div></div><div class="wrap"><table>${antet("Agent")}`;
     const tot = sòm([]);
     for (const k of ks) {
       const c = T[k]; for (const z in tot) tot[z] += c[z];
       h += liy(esc(k) + chipsAjan(K, k, r, c), c, r, `class="klik" data-k="${esc(k)}"`);
     }
-    if (!ks.length) h += `<tr><td colspan="7" class="okc" style="text-align:center;padding:18px">✓ Okenn ajan pa gen ekar nan rubrik sa a</td></tr>`;
+    if (!ks.length) h += `<tr><td colspan="7" class="okc" style="text-align:center;padding:18px">✓ Aucun agent avec écart dans cette rubrique</td></tr>`;
     else {
       const ekL = tout.map((k) => Math.round(imp(T[k]) - T[k].d)).filter((d) => d !== 0);
-      h += liy(st.sekEkar ? "TOTAL (ajan ki gen ekar)" : "TOTAL", tot, r, 'class="tot"', { n: ekL.length, abs: ekL.reduce((x, d) => x + Math.abs(d), 0) });
+      h += liy(st.sekEkar ? "TOTAL (agents avec écart)" : "TOTAL", tot, r, 'class="tot"', { n: ekL.length, abs: ekL.reduce((x, d) => x + Math.abs(d), 0) });
     }
-    h += `</table></div><div class="note">Klike sou yon ajan pou wè tout rubrik li yo jou pa jou, epi liy yo.</div></div>`;
+    h += `</table></div><div class="note">Cliquez sur un agent pour voir toutes ses rubriques jour par jour, puis le détail des lignes.</div></div>`;
     $("vi").innerHTML = h;
     $("rubSel").onchange = (e) => { st.rubAjan = e.target.value; rann(); sove(); };
     $("ekSel").onchange = (e) => { st.sekEkar = e.target.value === "1"; rann(); sove(); };
@@ -1335,12 +1338,12 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
     const nouvo = gwoup.nouvo || [];
     const depo = nouvo.filter((o) => !o.alet), alet = nouvo.filter((o) => o.alet);
     h += `<h2 style="margin-top:12px">Depo pou antre sou Supabase (${depo.length})</h2><div class="note">Yo ap antre <b>an atant</b> : Kès la ap valide yo.</div>`;
-    h += depo.length ? tab(depo, true) + `<div class="row noprint" style="margin-top:6px"><button class="pri" data-ak="enpote" data-gr="d">Enpote sa ki chwazi yo</button><button data-ak="rejte" data-gr="d">Rejte</button></div>` : `<div class="note okc">Okenn</div>`;
+    h += depo.length ? tab(depo, true) + `<div class="row noprint" style="margin-top:6px"><button class="pri" data-ak="enpote" data-gr="d">Enpote sa ki chwazi yo</button><button data-ak="rejte" data-gr="d">Rejte</button></div>` : `<div class="note okc">Aucune</div>`;
     h += `<h2 style="margin-top:12px">Alèt : bezwen apwouve (${alet.length})</h2><div class="note">Retrè, frè ak Grandon ki pase pa Airtable. Verifye yo anvan : yo antre <b>konfime</b> sou Supabase (depo Grandon an atant).</div>`;
-    h += alet.length ? tab(alet, true) + `<div class="row noprint" style="margin-top:6px"><button class="pri" data-ak="apwouve" data-gr="a">Apwouve epi enpote</button><button data-ak="rejte" data-gr="a">Rejte</button></div>` : `<div class="note okc">Okenn</div>`;
+    h += alet.length ? tab(alet, true) + `<div class="row noprint" style="margin-top:6px"><button class="pri" data-ak="apwouve" data-gr="a">Apwouve epi enpote</button><button data-ak="rejte" data-gr="a">Rejte</button></div>` : `<div class="note okc">Aucune</div>`;
     const deja = gwoup.deja || [];
     h += `<h2 style="margin-top:12px">Deja sou Supabase (${deja.length})</h2><div class="note">Menm kont, kolòn, montan, jou : se menm tranzaksyon an. Konekte yo pou yo pa parèt ankò (pa gen anyen ki kreye).</div>`;
-    h += deja.length ? tab(deja, true) + `<div class="row noprint" style="margin-top:6px"><button data-ak="konekte" data-gr="k">Konekte sa ki chwazi yo</button></div>` : `<div class="note okc">Okenn</div>`;
+    h += deja.length ? tab(deja, true) + `<div class="row noprint" style="margin-top:6px"><button data-ak="konekte" data-gr="k">Konekte sa ki chwazi yo</button></div>` : `<div class="note okc">Aucune</div>`;
     for (const k of ["kont_manke", "kont_doub", "solde_negatif", "pa_sipote"]) {
       const l = gwoup[k] || [];
       if (l.length) h += `<h2 style="margin-top:12px">${ST_AT[k][0]} (${l.length})</h2><div class="note">${({ kont_manke: "Kont sa yo pa sou Supabase : tranzaksyon yo rete nan Airtable sèlman.", kont_doub: "Plizyè kont Supabase gen menm nimewo : pa gen anyen ki antre otomatikman, trete yo alamen.", solde_negatif: "Solde Airtable la negatif : liy sa yo pa antre sou Supabase. Korije yo nan Airtable." })[k] || "Kolòn sa yo (Virement, Retour) dwe trete alamen."}</div>` + tab(l, false);
@@ -1385,23 +1388,23 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
   function ouvriAjan(k) {
     const K = st.K;
     const rubs = RUB.filter(([r]) => K.jous.some((j) => K.A[j]?.[k]?.[r]));
-    let h = `<div class="wrap"><table><tr><th>Jou</th><th>Rubrik</th><th>Supabase valide</th><th>An atant</th><th>Importation</th><th class="imp">Data Importe</th><th>Declaration</th><th>Ekar</th><th></th></tr>`;
+    let h = `<div class="wrap"><table><tr><th>Jour</th><th>Rubrique</th><th>Supabase validé</th><th>En attente</th><th>Importation</th><th class="imp">Données importées</th><th>Declaration</th><th>Écart</th><th></th></tr>`;
     for (const j of K.jous) for (const [r, l] of rubs) {
       const c = K.A[j]?.[k]?.[r]; if (!c) continue;
       const sk = RUB_SB.has(r);
-      const bouton = sk && (doub(c) || Math.round(imp(c) - c.d)) ? `<button data-j="${j}">${doub(c) ? "Doub · wè liy yo" : "Wè liy yo"}</button>` : "";
+      const bouton = sk && (doub(c) || Math.round(imp(c) - c.d)) ? `<button data-j="${j}">${doub(c) ? "Double · voir les lignes" : "Voir les lignes"}</button>` : "";
       h += `<tr><td>${fd(j)}</td><td style="text-align:left">${esc(l)}</td><td>${sk ? nf(c.s) : "—"}</td><td>${sk ? nf(c.sa) : "—"}</td><td>${nf(c.i)}</td>
         <td class="imp">${nf(imp(c))}</td><td>${nf(c.d)}</td>${ekarCel(imp(c), c.d)}<td>${bouton}</td></tr>`;
     }
     h += `</table></div>`;
-    const m = Object.entries(K.meta).map(([j, x]) => x[k] && `${fd(j)} : ${[...x[k].non].join(", ")}${x[k].rapo ? ` · Cash deklare ${nf(x[k].cash)} · Encaisse ${nf(x[k].encaisse)}` : " · pa gen rapò"}`).filter(Boolean);
+    const m = Object.entries(K.meta).map(([j, x]) => x[k] && `${fd(j)} : ${[...x[k].non].join(", ")}${x[k].rapo ? ` · Cash déclaré ${nf(x[k].cash)} · Encaisse ${nf(x[k].encaisse)}` : " · aucun rapport"}`).filter(Boolean);
     h += `<div class="note">${m.map(esc).join("<br>")}</div><div id="liyDet"></div>`;
     $("dlgT").textContent = k; $("dlgK").innerHTML = h; $("dlg").showModal();
     $("dlgK").querySelectorAll("[data-j]").forEach((b) => (b.onclick = () => liyYo(k, b.dataset.j)));
   }
   // Konpare liy pa liy (kont + rubrik + montan)
   async function liyYo(k, j) {
-    const box = $("liyDet"); box.innerHTML = `<div class="note">Ap chaje liy yo…</div>`;
+    const box = $("liyDet"); box.innerHTML = `<div class="note">Chargement des lignes…</div>`;
     try {
       const K = st.K;
       const uids = Object.entries(K.um).filter(([, v]) => v === k).map(([u]) => u);
@@ -1417,14 +1420,14 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
         o.nivo = l.doub && l.doub[r] ? l.doub[r].nivo || "seten" : null;
         (o.nivo ? D : I).push(o);
       }
-      const t = (lst) => lst.length ? `<div class="wrap lis2"><table><tr><th>Kont</th><th>Rubrik</th><th>Montan</th><th>Solde</th><th class="tl">Kliyan</th></tr>${lst.map((o) => `<tr><td>${esc(o.kont)}${o.nivo ? ` <span class="chip ${o.nivo === "seten" ? "er" : "av"}">${o.nivo === "seten" ? "doub" : "posib"}</span>` : ""}</td><td>${esc(RUB_L[o.rub] || o.rub)}</td><td>${nf(o.m)}</td><td>${o.x ? nf(o.x.solde) : nf(o.l.solde)}</td><td class="tl">${o.x ? esc(o.x.kliyan) + (o.x.st === "pending" ? ' <span class="chip av">an atant</span>' : "") : esc(o.l.non || "") + (o.l.erronees ? ' <span class="chip er">Erronees</span>' : "")}</td></tr>`).join("")}</table></div>` : `<div class="note okc">Okenn</div>`;
+      const t = (lst) => lst.length ? `<div class="wrap lis2"><table><tr><th>Compte</th><th>Rubrique</th><th>Montant</th><th>Solde</th><th class="tl">Client</th></tr>${lst.map((o) => `<tr><td>${esc(o.kont)}${o.nivo ? ` <span class="chip ${o.nivo === "seten" ? "er" : "av"}">${o.nivo === "seten" ? "double" : "possible"}</span>` : ""}</td><td>${esc(RUB_L[o.rub] || o.rub)}</td><td>${nf(o.m)}</td><td>${o.x ? nf(o.x.solde) : nf(o.l.solde)}</td><td class="tl">${o.x ? esc(o.x.kliyan) + (o.x.st === "pending" ? ' <span class="chip av">en attente</span>' : "") : esc(o.l.non || "") + (o.l.erronees ? ' <span class="chip er">Erronees</span>' : "")}</td></tr>`).join("")}</table></div>` : `<div class="note okc">Aucune</div>`;
       const sòmM = (l) => nf(l.reduce((x, o) => x + o.m, 0));
-      box.innerHTML = `<h2 style="margin-top:14px">Liy yo · ${fd(j)}</h2>
-        <div class="kat" style="border-color:var(--er)"><h2 style="color:var(--er)">Doub : nan Importation Globale MEN deja sou app la (${D.length} · ${sòmM(D)} G)</h2>
-          <div class="note">Menm kont, menm rubrik, menm montan, menm jou ak yon tranzaksyon Supabase (kèlkeswa ajan ki te antre l sou app la). <span class="chip er">doub</span> = solde a menm tou (sèten) · <span class="chip av">posib</span> = solde a diferan oswa li manke. Yo konte 2 fwa nan Data Importe.</div>${t(D)}</div>
-        <div class="kol3"><div><h2 class="mut">Sou Supabase · ajan sa a (${S.length} · ${sòmM(S)} G)</h2>${t(S)}</div>
-        <div><h2 class="mut">Nan Importation Globale · lòt liy (${I.length} · ${sòmM(I)} G)</h2>${t(I)}</div></div>
-        ${a.koupe ? '<div class="err">Twòp liy : lis Importation an koupe.</div>' : ""}`;
+      box.innerHTML = `<h2 style="margin-top:14px">Lignes · ${fd(j)}</h2>
+        <div class="kat" style="border-color:var(--er)"><h2 style="color:var(--er)">Doublons : dans l’Importation Globale MAIS déjà dans l’application (${D.length} · ${sòmM(D)} G)</h2>
+          <div class="note">Même compte, même rubrique, même montant, même jour qu’une transaction Supabase (quel que soit l’agent qui l’a saisie). <span class="chip er">double</span> = même solde aussi (certain) · <span class="chip av">possible</span> = solde différent ou absent. Comptées 2 fois dans les données importées.</div>${t(D)}</div>
+        <div class="kol3"><div><h2 class="mut">Sur Supabase · cet agent (${S.length} · ${sòmM(S)} G)</h2>${t(S)}</div>
+        <div><h2 class="mut">Dans l’Importation Globale · autres lignes (${I.length} · ${sòmM(I)} G)</h2>${t(I)}</div></div>
+        ${a.koupe ? '<div class="err">Trop de lignes : la liste de l’Importation est tronquée.</div>' : ""}`;
     } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
   }
   $("dlgF").onclick = () => $("dlg").close();
@@ -1439,7 +1442,7 @@ tr.sub.ek td:first-child{box-shadow:inset 3px 0 0 var(--er)}
     const rows = [...$("vi").querySelectorAll("table")].flatMap((tb) => [...tb.rows].map((r) => [...r.cells].map((c) => '"' + c.innerText.replace(/"/g, '""').replace(/\s+/g, " ").trim() + '"').join(";")));
     const blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = `rapprochement-${st.tab === "koresp" ? "agents" : "resume"}-${$("deb").value}_${$("fen").value}.csv`; a.click();
+    a.download = `rapprochement-${{ koresp: "agents", ajan: "par-agent" }[st.tab] || "resume"}-${$("deb").value}_${$("fen").value}.csv`; a.click();
   };
 
   kòmanse();

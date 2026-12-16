@@ -52,7 +52,7 @@ Kont Grandon yo (kategori « Grandon », kòd A-BSG-…) gen pwòp onglè yo ; o
 
 Ansyen paj « Rapwochman BSO » (depo `bwatsekrem-app/ajan`, `ep-tes/rapwochman/pwod/`), mete nan Système de transition :
 ba anlè ak koneksyon sit la (menm sesyon Supabase), ekran akèy, koulè sit la, tèks an fransè.
-Se sèlman paj **Résumé** ak **Agents** yo ki rete (Agents : konekte itilizatè Supabase ak non kolektè Airtable, `rapw_ajan_konekte` ; regroupe 2 non menm moun, `rapw_alias_mete`). Résumé (Total général pa rubrik : Supabase validé / en attente, Importation Globale, Données importées, Declaration Agent, Écart ;
+Se sèlman paj **Résumé**, **Par agent** (klike sou yon rubrik nan Résumé ouvri l, ak filtè Agents / Rubrique) ak **Agents** yo ki rete (Agents : konekte itilizatè Supabase ak non kolektè Airtable, `rapw_ajan_konekte` ; regroupe 2 non menm moun, `rapw_alias_mete`). Résumé (Total général pa rubrik : Supabase validé / en attente, Importation Globale, Données importées, Declaration Agent, Écart ;
 filtè dat, ajan, regroupement A1-/Succu-, CSV, Imprimer). Lòt sou-onglè yo kache (kòd yo rete nan fichye a men yo pa ka louvri).
 Fonksyon Supabase : `rapw_sentez`, `rapw_alias`, Edge `rapwochman-bso` (aksyon « sentez »).
 Aksè : `rapw_aks()` = admin ak manadjè sèlman (kontwolè yo pa gen aksè : paj la gen aksyon ki ekri nan Airtable ak Supabase).
