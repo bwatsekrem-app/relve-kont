@@ -1,0 +1,1 @@
+-- Migrasyon "dashboard_ajan_lis" (16 des 2026) : lis grandon_ajan + premye/dènye tranzaksyon (epay + kredi, san validation_note Airtable, san solde inisyal, san migration_*), dènye koneksyon (auth.users), non Airtable (rapw_ajan). Tcheke releve_peut_voir().

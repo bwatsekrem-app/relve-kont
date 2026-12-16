@@ -56,3 +56,10 @@ Se sèlman paj **Résumé**, **Par agent** (klike sou yon rubrik nan Résumé ou
 filtè dat, ajan, regroupement A1-/Succu-, CSV, Imprimer). Lòt sou-onglè yo kache (kòd yo rete nan fichye a men yo pa ka louvri).
 Fonksyon Supabase : `rapw_sentez`, `rapw_alias`, Edge `rapwochman-bso` (aksyon « sentez »).
 Aksè : `rapw_aks()` = admin ak manadjè sèlman (kontwolè yo pa gen aksè : paj la gen aksyon ki ekri nan Airtable ak Supabase).
+
+## Agents (`agents/`)
+
+Lis moun ki gen kont sou aplikasyon ajan an (`grandon_ajan`) : rôle, service, statut, dat kont lan kreye (« sur l’app depuis »),
+premye ak dènye tranzaksyon Supabase (san kopi istorik Airtable yo), kantite tranzaksyon épargne/Grandon ak crédit, dènye koneksyon, telefòn.
+Filtè : rechèch, statut, rôle, service. Klike sou dènye tranzaksyon an pou louvri jounen ajan an nan « Transactions ».
+Fonksyon Supabase : `dashboard_ajan_lis()` (gade `supabase/agents.sql`).
