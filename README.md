@@ -16,3 +16,12 @@ Done yo soti nan Supabase (fonksyon `dashboard_kont_chache` ak `dashboard_releve
 Paj `kredi/` montre relve yon kont kredi : montan prete, total pou remèt, sa ki deja peye, vèsman ki fèt ak sa ki atann (reta oswa davans), epi chak peman, penalite ak extourne.
 Lyen dirèk : `kredi/?kont=A-SC-HR01146`. Menm koneksyon ak menm dwa aksè ak paj epay la.
 Fonksyon Supabase : `dashboard_kredi_chache` ak `dashboard_releve_kredi` (gade `supabase/releve_kredi.sql`).
+
+## Jounen ajan (`jounen/`)
+
+Chak tranzaksyon (epay + kredi) ajan yo pase nan yon jounen.
+- Filtè : dat (‹ › pou jou anvan/apre ki gen tranzaksyon), ajan, tip kont (Tout / Epay / Kredi).
+- Rechèch nan lis la (kont, kliyan, tip, montan…).
+- Rezime pa ajan : depo, retrè, frè, peman kredi, kolekte, premye ak dènye lè, ekar.
+- Lyen dirèk : `jounen/?dat=2026-12-15&ajan=Agenor&tip=kredi`
+- Fonksyon Supabase : `dashboard_jounen_ajan(p_dat date)` (gade `supabase/jounen_ajan.sql`).

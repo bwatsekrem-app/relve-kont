@@ -1,0 +1,5 @@
+-- Migrasyon "dashboard_jounen_ajan" (deja aplike sou Supabase, 16 des 2026).
+-- dashboard_jounen_ajan(p_dat date) : tout tranzaksyon epay (san solde inisyal) + kredi pou jou a,
+-- ak non ajan ki anrejistre l, kont (ansyen + Supabase), kliyan, solde deklare/sistèm, ak lis jou ki gen tranzaksyon (±120 jou).
+-- Tcheke public.releve_peut_voir() (admin, manadjè, kontwolè, admin Grandon).
+-- Pou wè definisyon konplè a : select pg_get_functiondef('public.dashboard_jounen_ajan(date)'::regprocedure);
